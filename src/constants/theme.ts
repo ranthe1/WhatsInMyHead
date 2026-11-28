@@ -1,34 +1,48 @@
 import { Platform, useColorScheme } from 'react-native';
 
-/** Warm "paper notebook" palette. */
+/**
+ * Palette built from:
+ *   Etruscan Red #C55347 · Ecru #C2AE93 · Madder Brown #762C19 · Taupe Brown #7A4456
+ */
+export const Palette = {
+  etruscan: '#C55347',
+  ecru: '#C2AE93',
+  madder: '#762C19',
+  taupe: '#7A4456',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#2B2622',
-    textSecondary: '#7A7067',
-    textFaint: '#A99F94',
-    background: '#F7F3EC',
-    card: '#FFFDF9',
-    border: '#E6DED2',
-    accent: '#B85C38',
-    accentSoft: '#F3E1D6',
-    danger: '#B3261E',
+    text: '#2E1A14',
+    textSecondary: '#7A5F55',
+    textFaint: '#AD9A8C',
+    background: '#F4EEE6',
+    card: '#FFFBF6',
+    border: '#E3D7C7',
+    accent: Palette.etruscan,
+    accentSoft: '#F2DED8',
+    secondary: Palette.taupe,
+    secondarySoft: '#EDE1E5',
+    danger: Palette.madder,
   },
   dark: {
-    text: '#EDE6DC',
-    textSecondary: '#A39A8F',
-    textFaint: '#6F675F',
-    background: '#171513',
-    card: '#221F1C',
-    border: '#35302B',
-    accent: '#E08A5F',
-    accentSoft: '#3A2A21',
-    danger: '#F2B8B5',
+    text: '#F1E7DC',
+    textSecondary: Palette.ecru,
+    textFaint: '#7D6A5E',
+    background: '#1C1412',
+    card: '#271C19',
+    border: '#3D2C27',
+    accent: '#D86A5D',
+    accentSoft: '#4A2620',
+    secondary: '#B57A8F',
+    secondarySoft: '#3A2530',
+    danger: '#E59A8C',
   },
 } as const;
 
-export type Palette = (typeof Colors)['light'] | (typeof Colors)['dark'];
+export type ThemeColors = (typeof Colors)['light'] | (typeof Colors)['dark'];
 
-export function useTheme(): Palette {
+export function useTheme(): ThemeColors {
   const scheme = useColorScheme();
   return Colors[scheme === 'dark' ? 'dark' : 'light'];
 }
@@ -42,12 +56,13 @@ export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
 export type Mood = 1 | 2 | 3 | 4 | 5;
 
-export const Moods: { value: Mood; label: string; emoji: string; color: string }[] = [
-  { value: 1, label: 'Rough', emoji: '☁️', color: '#7D8CA3' },
-  { value: 2, label: 'Low', emoji: '🌧', color: '#9DB4C0' },
-  { value: 3, label: 'Okay', emoji: '🌤', color: '#D9C27E' },
-  { value: 4, label: 'Good', emoji: '☀️', color: '#E5A35C' },
-  { value: 5, label: 'Great', emoji: '🌈', color: '#D9734E' },
+/** Mood scale runs from cool taupe (rough) to deep madder (great). */
+export const Moods: { value: Mood; label: string; emoji: string; color: string; onColor: string }[] = [
+  { value: 1, label: 'Rough', emoji: '☁️', color: Palette.taupe, onColor: '#FFFFFF' },
+  { value: 2, label: 'Low', emoji: '🌧', color: '#A98A8F', onColor: '#FFFFFF' },
+  { value: 3, label: 'Okay', emoji: '🌤', color: Palette.ecru, onColor: '#2E1A14' },
+  { value: 4, label: 'Good', emoji: '☀️', color: Palette.etruscan, onColor: '#FFFFFF' },
+  { value: 5, label: 'Great', emoji: '🌈', color: Palette.madder, onColor: '#FFFFFF' },
 ];
 
 export function moodInfo(mood: number | null | undefined) {

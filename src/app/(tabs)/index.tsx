@@ -5,13 +5,13 @@ import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TrackerList } from '@/components/trackers';
 import { Button, Card, Label, MoodPicker } from '@/components/ui';
 import { Fonts, Spacing, moodInfo, useTheme, type Mood } from '@/constants/theme';
-import { Themes, promptForDate, type Prompt } from '@/data/prompts';
-import { addDays, formatLong, formatTime, greeting, todayKey } from '@/lib/dates';
-import { getEntry, getWrittenDates, hasContent, saveEntry, setSetting, type Entry } from '@/lib/db';
+import { addDays, formatLong, formatTime, greeting, toKey, todayKey } from '@/lib/dates';
+import { getEntry, getWrittenDates, saveEntry, type Entry } from '@/lib/db';
 import { photoUri } from '@/lib/photos';
-import { ensureNotificationPermission, shuffleCount } from '@/lib/reminders';
+import { ensureNotificationPermission } from '@/lib/reminders';
 import { useSettings } from '@/lib/settings';
 
 function streakFrom(dates: string[], today: string): number {
@@ -33,43 +33,33 @@ export default function TodayScreen() {
 
   const [today, setToday] = useState(todayKey());
   const [entry, setEntry] = useState<Entry | null>(null);
-  const [prompt, setPrompt] = useState<Prompt | null>(null);
-  const [shuffle, setShuffle] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [monthCount, setMonthCount] = useState(0);
   const [memory, setMemory] = useState<{ label: string; entry: Entry } | null>(null);
 
   const load = useCallback(async () => {
     const key = todayKey();
     setToday(key);
-    const e = await getEntry(db, key);
-    const written = await getWrittenDates(db);
-    const s = await shuffleCount(db, key);
-    setEntry(e);
-    setShuffle(s);
-    setPrompt(promptForDate(key, settings.themes, s));
-    setStreak(streakFrom(written, key));
-    setMonthCount(written.filter((d) => d.startsWith(key.slice(0, 7))).length);
+    setEntry(await getEntry(db, key));
+    setStreak(streakFrom(await getWrittenDates(db), key));
 
     // "On this day": a year ago, else a month ago, else a week ago.
-    const yearAgo = `${Number(key.slice(0, 4)) - 1}${key.slice(4)}`;
-    const d = new Date();
-    d.setMonth(d.getMonth() - 1);
-    const monthAgo = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const monthAgo = new Date();
+    monthAgo.setMonth(monthAgo.getMonth() - 1);
     const candidates: [string, string][] = [
-      ['One year ago today', yearAgo],
-      ['One month ago', monthAgo],
+      ['One year ago today', `${Number(key.slice(0, 4)) - 1}${key.slice(4)}`],
+      ['One month ago', toKey(monthAgo)],
       ['One week ago', addDays(key, -7)],
     ];
-    setMemory(null);
+    let found: { label: string; entry: Entry } | null = null;
     for (const [label, date] of candidates) {
       const past = await getEntry(db, date);
-      if (past && hasContent(past)) {
-        setMemory({ label, entry: past });
+      if (past && past.body.trim()) {
+        found = { label, entry: past };
         break;
       }
     }
-  }, [db, settings.themes]);
+    setMemory(found);
+  }, [db]);
 
   useFocusEffect(
     useCallback(() => {
@@ -77,20 +67,11 @@ export default function TodayScreen() {
     }, [load]),
   );
 
-  const anotherPrompt = async () => {
-    const next = shuffle + 1;
-    setShuffle(next);
-    setPrompt(promptForDate(today, settings.themes, next));
-    await setSetting(db, `shuffle:${today}`, next);
-    refreshReminders(); // keep tonight's notification in sync
-  };
-
   const setMood = async (mood: Mood | null) => {
     const base = entry ?? {
       date: today,
       body: '',
       mood: null,
-      prompt: null,
       place: null,
       lat: null,
       lon: null,
@@ -107,7 +88,7 @@ export default function TodayScreen() {
     if (!ok) {
       Alert.alert(
         'Notifications are off',
-        'To get reminders, allow notifications for this app in iOS Settings, then try again.',
+        'To get reminders, allow notifications for Kuntz in iOS Settings.',
       );
       await update({ reminderAsked: true });
       return;
@@ -115,13 +96,14 @@ export default function TodayScreen() {
     await update({ reminderEnabled: true, reminderAsked: true });
   };
 
-  const hasWriting = !!entry && entry.body.trim().length > 0;
-  const themeName = Themes.find((t) => t.id === prompt?.theme)?.name;
-  const mood = moodInfo(entry?.mood);
+  const openToday = () => router.push({ pathname: '/entry/[date]', params: { date: today } });
+  const body = entry?.body.trim() ?? '';
 
   return (
     <ScrollView
       style={{ backgroundColor: c.background }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       contentContainerStyle={[
         styles.container,
         { paddingTop: insets.top + Spacing.lg, paddingBottom: insets.bottom + 100 },
@@ -129,69 +111,63 @@ export default function TodayScreen() {
       <View style={{ gap: 2 }}>
         <Text style={[styles.greeting, { color: c.text }]}>{greeting()}</Text>
         <Text style={[styles.date, { color: c.textSecondary }]}>{formatLong(today)}</Text>
-        {(streak > 1 || monthCount > 0) && (
-          <Text style={[styles.stat, { color: c.accent }]}>
-            {streak > 1
-              ? `${streak} days in a row`
-              : `${monthCount} ${monthCount === 1 ? 'day' : 'days'} written this month`}
-          </Text>
+        {streak > 1 && (
+          <Text style={[styles.stat, { color: c.accent }]}>{streak} days journaled in a row</Text>
         )}
       </View>
 
-      {/* Today's prompt */}
-      {prompt && (
-        <Card style={{ gap: Spacing.md, paddingVertical: Spacing.lg }}>
-          <Label>Today’s prompt{themeName ? ` · ${themeName}` : ''}</Label>
-          <Text style={[styles.prompt, { color: c.text }]}>{prompt.text}</Text>
-          <View style={styles.row}>
-            <Button
-              title={hasWriting ? 'Keep writing' : 'Write about this'}
-              style={{ flex: 1 }}
-              onPress={() =>
-                router.push({ pathname: '/entry/[date]', params: { date: today, prompt: prompt.text } })
-              }
-            />
-            <Button title="Another" variant="secondary" onPress={anotherPrompt} />
-          </View>
-          <Pressable
-            onPress={() => router.push({ pathname: '/entry/[date]', params: { date: today } })}
-            hitSlop={8}>
-            <Text style={[styles.link, { color: c.textSecondary }]}>…or just write freely</Text>
-          </Pressable>
-        </Card>
-      )}
-
-      {/* Quick mood */}
+      {/* Check-in */}
       <Card>
-        <Label>{mood ? `Today feels ${mood.label.toLowerCase()}` : 'How’s today, in one tap?'}</Label>
+        <View style={styles.labelRow}>
+          <Label>Today</Label>
+          <Pressable onPress={() => router.push('/trackers')} hitSlop={8}>
+            <Text style={[styles.edit, { color: c.accent }]}>Edit</Text>
+          </Pressable>
+        </View>
+        <TrackerList date={today} />
+      </Card>
+
+      {/* Mood */}
+      <Card>
+        <Label>
+          {entry?.mood ? `Today felt ${moodInfo(entry.mood)?.label.toLowerCase()}` : 'How did today feel?'}
+        </Label>
         <MoodPicker value={entry?.mood ?? null} onChange={setMood} />
       </Card>
 
-      {/* Today's entry preview */}
-      {entry && entry.body.trim().length > 0 && (
-        <Pressable onPress={() => router.push({ pathname: '/entry/[date]', params: { date: today } })}>
+      {/* End-of-day journal */}
+      {body ? (
+        <Pressable onPress={openToday}>
           <Card>
-            <Label>Today’s page{entry.place ? ` · ${entry.place}` : ''}</Label>
-            <Text numberOfLines={4} style={[styles.preview, { color: c.text }]}>
-              {entry.body.trim()}
+            <Label>Tonight’s page{entry?.place ? ` · ${entry.place}` : ''}</Label>
+            <Text numberOfLines={5} style={[styles.preview, { color: c.text }]}>
+              {body}
             </Text>
-            {entry.photos.length > 0 && (
+            {!!entry?.photos.length && (
               <View style={styles.row}>
                 {entry.photos.slice(0, 4).map((p) => (
                   <Image key={p} source={{ uri: photoUri(p) }} style={styles.thumb} contentFit="cover" />
                 ))}
               </View>
             )}
+            <Text style={[styles.edit, { color: c.accent }]}>Keep writing →</Text>
           </Card>
         </Pressable>
+      ) : (
+        <Card style={{ gap: Spacing.md }}>
+          <Label>End of day</Label>
+          <Text style={[styles.journalCall, { color: c.text }]}>A few lines about today?</Text>
+          <Button title="Write tonight’s page" onPress={openToday} />
+        </Card>
       )}
 
       {/* Reminder onboarding */}
       {!settings.reminderEnabled && !settings.reminderAsked && (
-        <Card style={{ backgroundColor: c.accentSoft, borderColor: c.accentSoft }}>
-          <Text style={[styles.cardTitle, { color: c.text }]}>Want a gentle nudge?</Text>
+        <Card style={{ backgroundColor: c.secondarySoft, borderColor: c.secondarySoft }}>
+          <Text style={[styles.cardTitle, { color: c.text }]}>Want an evening nudge?</Text>
           <Text style={[styles.body, { color: c.textSecondary }]}>
-            One notification each evening with that day’s prompt — and none on days you’ve already written.
+            One notification a day to tick things off and write a few lines. None on days you’ve already
+            written.
           </Text>
           <View style={styles.row}>
             <Button
@@ -201,7 +177,6 @@ export default function TodayScreen() {
             />
             <Button title="Not now" variant="ghost" onPress={() => update({ reminderAsked: true })} />
           </View>
-          <Text style={[styles.hint, { color: c.textSecondary }]}>You can change the time in Settings.</Text>
         </Card>
       )}
 
@@ -214,15 +189,9 @@ export default function TodayScreen() {
               {memory.label}
               {memory.entry.place ? ` · ${memory.entry.place}` : ''}
             </Label>
-            {memory.entry.body.trim() ? (
-              <Text numberOfLines={5} style={[styles.preview, { color: c.text }]}>
-                {memory.entry.body.trim()}
-              </Text>
-            ) : (
-              <Text style={[styles.preview, { color: c.textSecondary }]}>
-                You felt {moodInfo(memory.entry.mood)?.label.toLowerCase() ?? 'something'} that day.
-              </Text>
-            )}
+            <Text numberOfLines={5} style={[styles.preview, { color: c.text }]}>
+              {memory.entry.body.trim()}
+            </Text>
           </Card>
         </Pressable>
       )}
@@ -235,12 +204,12 @@ const styles = StyleSheet.create({
   greeting: { fontSize: 32, fontFamily: Fonts.serif, fontWeight: '600' },
   date: { fontSize: 16 },
   stat: { fontSize: 14, fontWeight: '600', marginTop: Spacing.xs },
-  prompt: { fontSize: 24, lineHeight: 32, fontFamily: Fonts.serif },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  edit: { fontSize: 15, fontWeight: '600' },
   row: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' },
-  link: { fontSize: 15, textAlign: 'center' },
+  journalCall: { fontSize: 22, lineHeight: 30, fontFamily: Fonts.serif },
   preview: { fontSize: 17, lineHeight: 25, fontFamily: Fonts.serif },
   thumb: { width: 64, height: 64, borderRadius: 10 },
   cardTitle: { fontSize: 18, fontWeight: '600' },
   body: { fontSize: 15, lineHeight: 21 },
-  hint: { fontSize: 13 },
 });

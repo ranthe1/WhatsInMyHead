@@ -2,11 +2,12 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Mood } from '@/constants/theme';
 
+// ---------- types ----------
+
 export type Entry = {
   date: string; // YYYY-MM-DD
   body: string;
   mood: Mood | null;
-  prompt: string | null;
   place: string | null;
   lat: number | null;
   lon: number | null;
@@ -15,11 +16,29 @@ export type Entry = {
   updatedAt: number;
 };
 
-type Row = {
+/** "check" = did it / didn't (value 1). "number" = an amount, e.g. minutes of Spanish. */
+export type TrackerKind = 'check' | 'number';
+
+export type Tracker = {
+  id: number;
+  name: string;
+  icon: string;
+  kind: TrackerKind;
+  unit: string | null;
+  step: number;
+  position: number;
+  archived: boolean;
+};
+
+/** tracker id → value for one day */
+export type DayLogs = Record<number, number>;
+
+export type LogRow = { date: string; tracker_id: number; value: number };
+
+type EntryRow = {
   date: string;
   body: string;
   mood: number | null;
-  prompt: string | null;
   place: string | null;
   lat: number | null;
   lon: number | null;
@@ -28,17 +47,24 @@ type Row = {
   updated_at: number;
 };
 
-const fromRow = (r: Row): Entry => ({
+type TrackerRow = Omit<Tracker, 'archived' | 'kind'> & { archived: number; kind: string };
+
+const entryFromRow = (r: EntryRow): Entry => ({
   date: r.date,
   body: r.body,
   mood: (r.mood as Mood | null) ?? null,
-  prompt: r.prompt,
   place: r.place,
   lat: r.lat,
   lon: r.lon,
   photos: safeParse(r.photos),
   createdAt: r.created_at,
   updatedAt: r.updated_at,
+});
+
+const trackerFromRow = (r: TrackerRow): Tracker => ({
+  ...r,
+  kind: r.kind === 'number' ? 'number' : 'check',
+  archived: !!r.archived,
 });
 
 function safeParse(json: string): string[] {
@@ -49,6 +75,8 @@ function safeParse(json: string): string[] {
     return [];
   }
 }
+
+// ---------- schema ----------
 
 export const DB_NAME = 'daybook.db';
 
@@ -78,44 +106,63 @@ export async function migrate(db: SQLiteDatabase) {
       PRAGMA user_version = 1;
     `);
   }
+  if (user_version < 2) {
+    const now = Date.now();
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS trackers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        icon TEXT NOT NULL DEFAULT '',
+        kind TEXT NOT NULL,
+        unit TEXT,
+        step REAL NOT NULL DEFAULT 1,
+        position INTEGER NOT NULL DEFAULT 0,
+        archived INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS tracker_logs (
+        date TEXT NOT NULL,
+        tracker_id INTEGER NOT NULL,
+        value REAL NOT NULL,
+        PRIMARY KEY (date, tracker_id)
+      );
+      INSERT INTO trackers (name, icon, kind, unit, step, position, created_at)
+        VALUES ('Worked out', '🏃', 'check', NULL, 1, 0, ${now});
+      INSERT INTO trackers (name, icon, kind, unit, step, position, created_at)
+        VALUES ('Spanish', '🇪🇸', 'number', 'min', 15, 1, ${now});
+      PRAGMA user_version = 2;
+    `);
+  }
 }
 
-/** An entry counts as "written" if it has any content at all. */
+// ---------- entries ----------
+
+/** A journal page counts as "written" if it has any content at all. */
 export function hasContent(e: Pick<Entry, 'body' | 'mood' | 'photos'> | null | undefined): boolean {
   return !!e && (e.body.trim().length > 0 || e.mood != null || e.photos.length > 0);
 }
 
 export async function getEntry(db: SQLiteDatabase, date: string): Promise<Entry | null> {
-  const row = await db.getFirstAsync<Row>('SELECT * FROM entries WHERE date = ?', date);
-  return row ? fromRow(row) : null;
-}
-
-export async function getEntriesBetween(db: SQLiteDatabase, from: string, to: string): Promise<Entry[]> {
-  const rows = await db.getAllAsync<Row>(
-    'SELECT * FROM entries WHERE date >= ? AND date <= ? ORDER BY date DESC',
-    from,
-    to,
-  );
-  return rows.map(fromRow).filter(hasContent);
+  const row = await db.getFirstAsync<EntryRow>('SELECT * FROM entries WHERE date = ?', date);
+  return row ? entryFromRow(row) : null;
 }
 
 export async function getAllEntries(db: SQLiteDatabase): Promise<Entry[]> {
-  const rows = await db.getAllAsync<Row>('SELECT * FROM entries ORDER BY date DESC');
-  return rows.map(fromRow).filter(hasContent);
+  const rows = await db.getAllAsync<EntryRow>('SELECT * FROM entries ORDER BY date DESC');
+  return rows.map(entryFromRow).filter(hasContent);
 }
 
 export async function saveEntry(db: SQLiteDatabase, e: Omit<Entry, 'createdAt' | 'updatedAt'>) {
   const now = Date.now();
   await db.runAsync(
-    `INSERT INTO entries (date, body, mood, prompt, place, lat, lon, photos, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO entries (date, body, mood, place, lat, lon, photos, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(date) DO UPDATE SET
-       body = excluded.body, mood = excluded.mood, prompt = excluded.prompt, place = excluded.place,
+       body = excluded.body, mood = excluded.mood, place = excluded.place,
        lat = excluded.lat, lon = excluded.lon, photos = excluded.photos, updated_at = excluded.updated_at`,
     e.date,
     e.body,
     e.mood,
-    e.prompt,
     e.place,
     e.lat,
     e.lon,
@@ -129,12 +176,111 @@ export async function deleteEntry(db: SQLiteDatabase, date: string) {
   await db.runAsync('DELETE FROM entries WHERE date = ?', date);
 }
 
-/** All dates that have something written, newest first. */
+/** Dates that have a journal page, newest first. */
 export async function getWrittenDates(db: SQLiteDatabase): Promise<string[]> {
   return (await getAllEntries(db)).map((e) => e.date);
 }
 
-// ---- settings (small key/value store) ----
+// ---------- trackers ----------
+
+export async function getTrackers(db: SQLiteDatabase, includeArchived = false): Promise<Tracker[]> {
+  const rows = await db.getAllAsync<TrackerRow>(
+    `SELECT id, name, icon, kind, unit, step, position, archived FROM trackers
+     ${includeArchived ? '' : 'WHERE archived = 0'} ORDER BY position, id`,
+  );
+  return rows.map(trackerFromRow);
+}
+
+export async function addTracker(
+  db: SQLiteDatabase,
+  t: { name: string; icon: string; kind: TrackerKind; unit: string | null; step: number },
+) {
+  const max = await db.getFirstAsync<{ p: number | null }>('SELECT MAX(position) AS p FROM trackers');
+  await db.runAsync(
+    'INSERT INTO trackers (name, icon, kind, unit, step, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    t.name,
+    t.icon,
+    t.kind,
+    t.kind === 'number' ? t.unit : null,
+    t.kind === 'number' ? t.step : 1,
+    (max?.p ?? -1) + 1,
+    Date.now(),
+  );
+}
+
+export async function updateTracker(
+  db: SQLiteDatabase,
+  id: number,
+  patch: Partial<Pick<Tracker, 'name' | 'icon' | 'unit' | 'step'>>,
+) {
+  const sets = Object.keys(patch).map((k) => `${k} = ?`);
+  if (!sets.length) return;
+  await db.runAsync(
+    `UPDATE trackers SET ${sets.join(', ')} WHERE id = ?`,
+    ...(Object.values(patch) as (string | number | null)[]),
+    id,
+  );
+}
+
+/** Removing a tracker hides it but keeps its history. */
+export async function archiveTracker(db: SQLiteDatabase, id: number) {
+  await db.runAsync('UPDATE trackers SET archived = 1 WHERE id = ?', id);
+}
+
+/** Persist a new order (array of ids, top to bottom). */
+export async function reorderTrackers(db: SQLiteDatabase, ids: number[]) {
+  await db.withTransactionAsync(async () => {
+    for (let i = 0; i < ids.length; i++) {
+      await db.runAsync('UPDATE trackers SET position = ? WHERE id = ?', i, ids[i]);
+    }
+  });
+}
+
+export async function getLogs(db: SQLiteDatabase, date: string): Promise<DayLogs> {
+  const rows = await db.getAllAsync<LogRow>('SELECT * FROM tracker_logs WHERE date = ?', date);
+  return Object.fromEntries(rows.map((r) => [r.tracker_id, r.value]));
+}
+
+export async function getLogsBetween(db: SQLiteDatabase, from: string, to: string): Promise<LogRow[]> {
+  return db.getAllAsync<LogRow>(
+    'SELECT * FROM tracker_logs WHERE date >= ? AND date <= ? ORDER BY date',
+    from,
+    to,
+  );
+}
+
+export async function getAllLogs(db: SQLiteDatabase): Promise<LogRow[]> {
+  return db.getAllAsync<LogRow>('SELECT * FROM tracker_logs ORDER BY date');
+}
+
+/** value null / 0 clears the log for that day. */
+export async function setLog(db: SQLiteDatabase, date: string, trackerId: number, value: number | null) {
+  if (value == null || value <= 0) {
+    await db.runAsync('DELETE FROM tracker_logs WHERE date = ? AND tracker_id = ?', date, trackerId);
+  } else {
+    await db.runAsync(
+      `INSERT INTO tracker_logs (date, tracker_id, value) VALUES (?, ?, ?)
+       ON CONFLICT(date, tracker_id) DO UPDATE SET value = excluded.value`,
+      date,
+      trackerId,
+      value,
+    );
+  }
+}
+
+/** "90 min" → "1h 30m"; other units as-is. */
+export function formatAmount(value: number, unit: string | null): string {
+  const n = Math.round(value * 100) / 100;
+  if (unit === 'min') {
+    if (n < 60) return `${n} min`;
+    const h = Math.floor(n / 60);
+    const m = Math.round(n % 60);
+    return m ? `${h}h ${m}m` : `${h}h`;
+  }
+  return unit ? `${n} ${unit}` : String(n);
+}
+
+// ---------- settings (small key/value store) ----------
 
 export async function getSetting<T>(db: SQLiteDatabase, key: string, fallback: T): Promise<T> {
   const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key);

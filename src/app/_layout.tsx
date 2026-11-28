@@ -50,6 +50,7 @@ function AppStack() {
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="entry/[date]" options={{ title: '', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="trackers" options={{ title: 'Trackers', headerBackTitle: 'Back' }} />
       </Stack>
     </>
   );

@@ -1,7 +1,6 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { Themes, type ThemeId } from '@/data/prompts';
 import { getSetting, setSetting } from '@/lib/db';
 import { rescheduleReminders } from '@/lib/reminders';
 
@@ -9,7 +8,6 @@ export type Settings = {
   reminderEnabled: boolean;
   reminderHour: number;
   reminderMinute: number;
-  themes: ThemeId[];
   /** Set once the user has answered the "want a reminder?" card. */
   reminderAsked: boolean;
 };
@@ -18,15 +16,13 @@ export const defaultSettings: Settings = {
   reminderEnabled: false,
   reminderHour: 21,
   reminderMinute: 0,
-  themes: Themes.map((t) => t.id),
   reminderAsked: false,
 };
 
 type Ctx = {
   settings: Settings;
-  ready: boolean;
   update: (patch: Partial<Settings>) => Promise<void>;
-  /** Re-plan upcoming notifications (call after an entry is saved, a prompt is shuffled, etc.) */
+  /** Re-plan upcoming notifications (call after a journal page is saved). */
   refreshReminders: () => Promise<void>;
 };
 
@@ -35,14 +31,12 @@ const SettingsContext = createContext<Ctx | null>(null);
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
   const [settings, setSettings] = useState<Settings>(defaultSettings);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     (async () => {
       const stored = await getSetting<Partial<Settings>>(db, 'settings', {});
       const merged = { ...defaultSettings, ...stored };
       setSettings(merged);
-      setReady(true);
       // Top up the queue of upcoming reminders every launch.
       rescheduleReminders(db, merged).catch(() => {});
     })();
@@ -64,7 +58,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <SettingsContext.Provider value={{ settings, ready, update, refreshReminders }}>
+    <SettingsContext.Provider value={{ settings, update, refreshReminders }}>
       {children}
     </SettingsContext.Provider>
   );

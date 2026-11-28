@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Daybook",
-    "slug": "daybook",
+    "name": "Kuntz",
+    "slug": "kuntz",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "daybook",
+    "scheme": "kuntz",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.daybook.journal",
+      "bundleIdentifier": "com.kuntz.app",
       "supportsTablet": false
     },
     "android": {
@@ -20,7 +20,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.daybook.journal"
+      "package": "com.kuntz.app"
     },
     "web": {
       "favicon": "./assets/images/favicon.png",
@@ -31,11 +31,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F7F3EC",
+          "backgroundColor": "#F4EEE6",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76,
           "dark": {
-            "backgroundColor": "#171513"
+            "backgroundColor": "#1C1412"
           }
         }
       ],
@@ -49,14 +49,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Daybook lets you add photos to your journal entries.",
-          "cameraPermission": "Daybook lets you take photos for your journal entries."
+          "photosPermission": "Kuntz lets you add photos to your daily entries.",
+          "cameraPermission": "Kuntz lets you take photos for your daily entries."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Daybook can tag an entry with the city you wrote it in."
+          "locationWhenInUsePermission": "Kuntz can tag an entry with the city you wrote it in."
         }
       ]
     ],

@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -17,41 +17,38 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Label, MoodPicker } from '@/components/ui';
+import { TrackerList } from '@/components/trackers';
+import { Card, Label, MoodPicker } from '@/components/ui';
 import { Fonts, Spacing, useTheme, type Mood } from '@/constants/theme';
-import { promptForDate } from '@/data/prompts';
 import { formatLong, isValidKey, todayKey } from '@/lib/dates';
 import { deleteEntry, getEntry, hasContent, saveEntry } from '@/lib/db';
 import { currentPlace } from '@/lib/location';
 import { deletePhoto, importPhoto, photoUri } from '@/lib/photos';
-import { shuffleCount } from '@/lib/reminders';
 import { useSettings } from '@/lib/settings';
 
 type Draft = {
   body: string;
   mood: Mood | null;
-  prompt: string | null;
   place: string | null;
   lat: number | null;
   lon: number | null;
   photos: string[];
 };
 
-const empty: Draft = { body: '', mood: null, prompt: null, place: null, lat: null, lon: null, photos: [] };
+const empty: Draft = { body: '', mood: null, place: null, lat: null, lon: null, photos: [] };
 
 export default function EntryScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
-  const { settings, refreshReminders } = useSettings();
-  const params = useLocalSearchParams<{ date: string; prompt?: string }>();
+  const { refreshReminders } = useSettings();
+  const params = useLocalSearchParams<{ date: string }>();
   const date = isValidKey(params.date) ? params.date : todayKey();
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [locating, setLocating] = useState(false);
   const [editingPlace, setEditingPlace] = useState(false);
   const [viewer, setViewer] = useState<string | null>(null);
-  const [isNew, setIsNew] = useState(false);
 
   const latest = useRef<Draft | null>(null);
   const existed = useRef(false);
@@ -64,34 +61,19 @@ export default function EntryScreen() {
       const e = await getEntry(db, date);
       existed.current = !!e;
       const d: Draft = e
-        ? {
-            body: e.body,
-            mood: e.mood,
-            prompt: e.prompt,
-            place: e.place,
-            lat: e.lat,
-            lon: e.lon,
-            photos: e.photos,
-          }
+        ? { body: e.body, mood: e.mood, place: e.place, lat: e.lat, lon: e.lon, photos: e.photos }
         : { ...empty };
-      // Opened via "Write about this": attach the prompt unless the page already has one.
-      if (params.prompt && !d.prompt) {
-        d.prompt = params.prompt;
-        dirty.current = true;
-      }
       latest.current = d;
-      setIsNew(!e);
       setDraft(d);
     })();
-  }, [db, date, params.prompt]);
+  }, [db, date]);
 
   // ---- save (debounced while typing, immediately on leave) ----
   const persist = useCallback(async () => {
     const d = latest.current;
     if (!d || !dirty.current) return;
     dirty.current = false;
-    const meaningful = hasContent(d) || !!d.place;
-    if (meaningful) {
+    if (hasContent(d) || !!d.place) {
       await saveEntry(db, { date, ...d });
       existed.current = true;
     } else if (existed.current) {
@@ -179,30 +161,28 @@ export default function EntryScreen() {
     }
   };
 
-  // ---- prompt ----
-  const addTodaysPrompt = async () => {
-    const s = await shuffleCount(db, date);
-    change({ prompt: promptForDate(date, settings.themes, s).text });
-  };
-
   const removeEntry = () => {
-    Alert.alert('Delete this page?', 'The writing and photos for this day will be gone for good.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          if (timer.current) clearTimeout(timer.current);
-          latest.current?.photos.forEach(deletePhoto);
-          latest.current = { ...empty };
-          dirty.current = false;
-          await deleteEntry(db, date);
-          existed.current = false;
-          refreshReminders();
-          router.back();
+    Alert.alert(
+      'Delete this page?',
+      'The writing, mood and photos for this day will be gone. Checkmarks stay.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            if (timer.current) clearTimeout(timer.current);
+            latest.current?.photos.forEach(deletePhoto);
+            latest.current = { ...empty };
+            dirty.current = false;
+            await deleteEntry(db, date);
+            existed.current = false;
+            refreshReminders();
+            router.back();
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   if (!draft) {
@@ -220,7 +200,6 @@ export default function EntryScreen() {
       behavior="padding"
       style={{ flex: 1, backgroundColor: c.background }}
       keyboardVerticalOffset={100}>
-      <Stack.Screen options={{ title: '' }} />
       <ScrollView
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
@@ -260,33 +239,26 @@ export default function EntryScreen() {
           )}
         </View>
 
-        <MoodPicker value={draft.mood} onChange={(mood) => change({ mood })} compact />
-
-        {/* prompt */}
-        {draft.prompt ? (
-          <View style={[styles.promptBox, { borderLeftColor: c.accent }]}>
-            <Text style={[styles.promptText, { color: c.textSecondary }]}>{draft.prompt}</Text>
-            <Pressable
-              onPress={() => change({ prompt: null })}
-              hitSlop={10}
-              accessibilityLabel="Remove prompt">
-              <Text style={{ color: c.textFaint, fontSize: 16 }}>✕</Text>
+        {/* check-in for this day */}
+        <Card>
+          <View style={styles.labelRow}>
+            <Label>Check-in</Label>
+            <Pressable onPress={() => router.push('/trackers')} hitSlop={8}>
+              <Text style={[styles.meta, { color: c.accent, fontWeight: '600' }]}>Edit</Text>
             </Pressable>
           </View>
-        ) : (
-          <Pressable onPress={addTodaysPrompt} hitSlop={6}>
-            <Text style={[styles.meta, { color: c.textFaint }]}>Stuck? Add a prompt</Text>
-          </Pressable>
-        )}
+          <TrackerList date={date} />
+        </Card>
+
+        <MoodPicker value={draft.mood} onChange={(mood) => change({ mood })} compact />
 
         <TextInput
           value={draft.body}
           onChangeText={(body) => change({ body })}
-          placeholder={draft.prompt ? 'Start anywhere…' : 'What’s on your mind?'}
+          placeholder="How did today go?"
           placeholderTextColor={c.textFaint}
           multiline
           scrollEnabled={false}
-          autoFocus={isNew}
           textAlignVertical="top"
           style={[styles.body, { color: c.text }]}
         />
@@ -350,18 +322,11 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: Spacing.md, gap: Spacing.md },
   date: { fontSize: 26, fontFamily: Fonts.serif, fontWeight: '600' },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   metaRow: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
   meta: { fontSize: 15 },
   placeInput: { flex: 1, fontSize: 15, borderBottomWidth: 1, paddingVertical: 4 },
-  promptBox: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    borderLeftWidth: 3,
-    paddingLeft: Spacing.md,
-    paddingVertical: 2,
-  },
-  promptText: { flex: 1, fontSize: 18, lineHeight: 26, fontFamily: Fonts.serif, fontStyle: 'italic' },
-  body: { fontSize: 19, lineHeight: 29, fontFamily: Fonts.serif, minHeight: 240, padding: 0 },
+  body: { fontSize: 19, lineHeight: 29, fontFamily: Fonts.serif, minHeight: 200, padding: 0 },
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   photo: { width: 104, height: 104, borderRadius: 12 },
   footer: {

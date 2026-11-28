@@ -91,7 +91,7 @@ export function MoodPicker({
             ]}>
             <Text style={{ fontSize: compact ? 20 : 24 }}>{m.emoji}</Text>
             {!compact && (
-              <Text style={[styles.moodLabel, { color: selected ? '#fff' : c.textSecondary }]}>
+              <Text style={[styles.moodLabel, { color: selected ? m.onColor : c.textSecondary }]}>
                 {m.label}
               </Text>
             )}
