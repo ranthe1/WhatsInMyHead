@@ -44,7 +44,7 @@ export function TrackerList({ date, onChange }: { date: string; onChange?: (logs
   if (trackers.length === 0) {
     return (
       <Pressable onPress={() => router.push('/trackers')} hitSlop={6}>
-        <Text style={{ color: c.accent, fontSize: 15 }}>+ תוסיף משהו למעקב</Text>
+        <Text style={{ color: c.link, fontSize: 15 }}>+ תוסיף משהו למעקב</Text>
       </Pressable>
     );
   }
@@ -150,8 +150,8 @@ function NumberRow({
           disabled={!value}
           hitSlop={6}
           accessibilityLabel={`פחות ${tracker.name}`}
-          style={[styles.stepBtn, { backgroundColor: c.accentSoft, opacity: value ? 1 : 0.4 }]}>
-          <Text style={[styles.stepText, { color: c.accent }]}>−</Text>
+          style={[styles.stepBtn, { backgroundColor: c.secondarySoft, opacity: value ? 1 : 0.4 }]}>
+          <Text style={[styles.stepText, { color: c.text }]}>−</Text>
         </Pressable>
         <TextInput
           value={text}

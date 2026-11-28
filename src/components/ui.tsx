@@ -21,7 +21,7 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 
 export function Label({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
   const c = useTheme();
-  return <Text style={[styles.label, { color: c.textSecondary }, style]}>{children}</Text>;
+  return <Text style={[styles.label, { color: c.text }, style]}>{children}</Text>;
 }
 
 export function Button({
@@ -38,8 +38,8 @@ export function Button({
   disabled?: boolean;
 }) {
   const c = useTheme();
-  const bg = variant === 'primary' ? c.accent : variant === 'secondary' ? c.accentSoft : 'transparent';
-  const fg = variant === 'primary' ? '#FFFFFF' : c.accent;
+  const bg = variant === 'primary' ? c.accent : variant === 'secondary' ? c.secondary : 'transparent';
+  const fg = variant === 'ghost' ? c.link : '#FFFFFF';
   return (
     <Pressable
       accessibilityRole="button"
@@ -85,7 +85,7 @@ export function MoodPicker({
             style={[
               styles.moodItem,
               {
-                backgroundColor: selected ? m.color : c.background,
+                backgroundColor: selected ? m.color : c.card,
                 borderColor: selected ? m.color : c.border,
               },
             ]}>

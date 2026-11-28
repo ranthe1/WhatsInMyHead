@@ -58,7 +58,7 @@ function AppStack() {
         screenOptions={{
           headerShadowVisible: false,
           headerStyle: { backgroundColor: c.background },
-          headerTintColor: c.accent,
+          headerTintColor: c.link,
           headerTitleStyle: { color: c.text },
           contentStyle: { backgroundColor: c.background },
           // Web: the stock back arrow doesn't know the page is RTL, so draw our own pointing right.
@@ -70,7 +70,7 @@ function AppStack() {
                 accessibilityLabel="חזרה"
                 hitSlop={10}
                 style={{ paddingHorizontal: 8 }}>
-                <Ionicons name="arrow-forward" size={24} color={c.accent} />
+                <Ionicons name="arrow-forward" size={24} color={c.link} />
               </Pressable>
             ),
           }),

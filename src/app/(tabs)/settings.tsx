@@ -71,7 +71,7 @@ export default function SettingsScreen() {
       <Pressable onPress={() => router.push('/trackers')}>
         <Card style={[styles.row, { flexDirection: 'row' }]}>
           <Text style={[styles.rowText, { color: c.text }]}>עריכת המעקבים</Text>
-          <Text style={[styles.rowText, { color: c.accent }]}>‹</Text>
+          <Text style={[styles.rowText, { color: c.link }]}>‹</Text>
         </Card>
       </Pressable>
 
@@ -103,7 +103,7 @@ export default function SettingsScreen() {
                 ) : (
                   <>
                     <Pressable onPress={() => setShowAndroidPicker(true)}>
-                      <Text style={[styles.rowText, { color: c.accent }]}>
+                      <Text style={[styles.rowText, { color: c.link }]}>
                         {formatTime(settings.reminderHour, settings.reminderMinute)}
                       </Text>
                     </Pressable>

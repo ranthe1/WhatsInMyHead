@@ -10,11 +10,11 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: c.accent,
-        tabBarInactiveTintColor: c.textSecondary,
+        tabBarActiveTintColor: c.barActive,
+        tabBarInactiveTintColor: c.barInactive,
         tabBarStyle: {
-          backgroundColor: c.card,
-          borderTopColor: c.border,
+          backgroundColor: c.bar,
+          borderTopColor: c.bar,
           // Room for icon + Hebrew label, plus the iPhone home-indicator area when installed.
           height: 'calc(62px + env(safe-area-inset-bottom))' as unknown as number,
           paddingBottom: 'env(safe-area-inset-bottom)' as unknown as number,

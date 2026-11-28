@@ -113,7 +113,7 @@ export default function JournalScreen() {
           <Card>
             <View style={styles.monthHeader}>
               <Pressable onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="החודש הקודם">
-                <Text style={[styles.arrow, { color: c.accent }]}>›</Text>
+                <Text style={[styles.arrow, { color: c.link }]}>›</Text>
               </Pressable>
               <Text style={[styles.monthLabel, { color: c.text }]}>{monthLabel(year, month)}</Text>
               <Pressable
@@ -121,7 +121,7 @@ export default function JournalScreen() {
                 hitSlop={12}
                 disabled={isCurrentMonth}
                 accessibilityLabel="החודש הבא">
-                <Text style={[styles.arrow, { color: isCurrentMonth ? c.border : c.accent }]}>‹</Text>
+                <Text style={[styles.arrow, { color: isCurrentMonth ? c.border : c.link }]}>‹</Text>
               </Pressable>
             </View>
             <View style={styles.grid}>
@@ -235,7 +235,7 @@ export default function JournalScreen() {
       keyboardDismissMode="on-drag"
       ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
       ListEmptyComponent={
-        <Text style={[styles.empty, { color: c.textSecondary }]}>
+        <Text style={[styles.empty, { color: c.text }]}>
           {q ? 'לא נמצא כלום.' : 'עוד אין תיעוד החודש. תלחץ על יום בלוח כדי למלא אותו.'}
         </Text>
       }

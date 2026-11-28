@@ -5,7 +5,7 @@ import { useTheme } from '@/constants/theme';
 export default function TabsLayout() {
   const c = useTheme();
   return (
-    <NativeTabs tintColor={c.accent} backgroundColor={c.background}>
+    <NativeTabs tintColor={c.barActive} backgroundColor={c.bar}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>היום</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'sun.max', selected: 'sun.max.fill' }} md="wb_sunny" />

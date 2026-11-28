@@ -18,8 +18,8 @@ const dist = path.join(root, 'dist');
 const base = (process.env.WEB_BASE_URL || '').replace(/\/$/, '');
 
 const NAME = 'מה שיש לי בראש';
-const LIGHT_BG = '#F4EEE6';
-const DARK_BG = '#1C1412';
+const LIGHT_BG = '#C2AE93'; // Ecru
+const DARK_BG = '#2B1610';
 
 fs.rmSync(dist, { recursive: true, force: true });
 execSync('npx expo export --platform web --output-dir dist', {

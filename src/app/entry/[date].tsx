@@ -228,12 +228,12 @@ export default function EntryScreen() {
               {Platform.OS === 'web' ? (
                 // On the web, turning GPS into a city name needs an outside service, so the place is typed.
                 <Pressable onPress={() => setEditingPlace(true)} hitSlop={6}>
-                  <Text style={[styles.meta, { color: c.accent }]}>📍 הוספת מקום</Text>
+                  <Text style={[styles.meta, { color: c.link }]}>📍 הוספת מקום</Text>
                 </Pressable>
               ) : (
                 <>
                   <Pressable onPress={locate} hitSlop={6} disabled={locating}>
-                    <Text style={[styles.meta, { color: c.accent }]}>
+                    <Text style={[styles.meta, { color: c.link }]}>
                       {locating ? 'מחפש מיקום…' : '📍 הוספת מקום'}
                     </Text>
                   </Pressable>
@@ -251,7 +251,7 @@ export default function EntryScreen() {
           <View style={styles.labelRow}>
             <Label>סימונים</Label>
             <Pressable onPress={() => router.push('/trackers')} hitSlop={8}>
-              <Text style={[styles.meta, { color: c.accent, fontWeight: '600' }]}>עריכה</Text>
+              <Text style={[styles.meta, { color: c.link, fontWeight: '600' }]}>עריכה</Text>
             </Pressable>
           </View>
           <TrackerList date={date} />
@@ -287,10 +287,10 @@ export default function EntryScreen() {
           </View>
           <View style={styles.metaRow}>
             <Pressable onPress={() => addPhotos('library')} hitSlop={6}>
-              <Text style={[styles.meta, { color: c.accent }]}>🖼 הוספת תמונות</Text>
+              <Text style={[styles.meta, { color: c.link }]}>🖼 הוספת תמונות</Text>
             </Pressable>
             <Pressable onPress={() => addPhotos('camera')} hitSlop={6}>
-              <Text style={[styles.meta, { color: c.accent }]}>📷 צילום</Text>
+              <Text style={[styles.meta, { color: c.link }]}>📷 צילום</Text>
             </Pressable>
           </View>
         </View>

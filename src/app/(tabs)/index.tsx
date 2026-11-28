@@ -109,8 +109,8 @@ export default function TodayScreen() {
       ]}>
       <View style={{ gap: 2 }}>
         <Text style={[styles.greeting, { color: c.text }]}>{greeting()}</Text>
-        <Text style={[styles.date, { color: c.textSecondary }]}>{formatLong(today)}</Text>
-        {streak > 1 && <Text style={[styles.stat, { color: c.accent }]}>כתבת {streak} ימים ברצף</Text>}
+        <Text style={[styles.date, { color: c.text }]}>{formatLong(today)}</Text>
+        {streak > 1 && <Text style={[styles.stat, { color: c.link }]}>כתבת {streak} ימים ברצף</Text>}
       </View>
 
       {/* Check-in */}
@@ -118,7 +118,7 @@ export default function TodayScreen() {
         <View style={styles.labelRow}>
           <Label>היום</Label>
           <Pressable onPress={() => router.push('/trackers')} hitSlop={8}>
-            <Text style={[styles.edit, { color: c.accent }]}>עריכה</Text>
+            <Text style={[styles.edit, { color: c.link }]}>עריכה</Text>
           </Pressable>
         </View>
         <TrackerList date={today} />
@@ -145,7 +145,7 @@ export default function TodayScreen() {
                 ))}
               </View>
             )}
-            <Text style={[styles.edit, { color: c.accent }]}>תמשיך לכתוב ←</Text>
+            <Text style={[styles.edit, { color: c.link }]}>תמשיך לכתוב ←</Text>
           </Card>
         </Pressable>
       ) : (
