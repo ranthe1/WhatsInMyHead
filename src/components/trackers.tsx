@@ -113,7 +113,7 @@ function CheckRow({
           styles.check,
           done ? { backgroundColor: c.accent, borderColor: c.accent } : { borderColor: c.textFaint },
         ]}>
-        {done && <Text style={styles.checkMark}>✓</Text>}
+        {done && <Text style={[styles.checkMark, { color: c.onAccent }]}>✓</Text>}
       </View>
     </Pressable>
   );
@@ -172,7 +172,7 @@ function NumberRow({
           hitSlop={6}
           accessibilityLabel={`יותר ${tracker.name}`}
           style={[styles.stepBtn, { backgroundColor: c.accent }]}>
-          <Text style={[styles.stepText, { color: '#fff' }]}>+</Text>
+          <Text style={[styles.stepText, { color: c.onAccent }]}>+</Text>
         </Pressable>
       </View>
     </View>
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkMark: { color: '#fff', fontSize: 18, fontWeight: '700', lineHeight: 20 },
+  checkMark: { fontSize: 18, fontWeight: '700', lineHeight: 20 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   stepBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontSize: 20, fontWeight: '600', lineHeight: 22 },

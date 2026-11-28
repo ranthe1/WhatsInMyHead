@@ -39,7 +39,7 @@ export function Button({
 }) {
   const c = useTheme();
   const bg = variant === 'primary' ? c.accent : variant === 'secondary' ? c.secondary : 'transparent';
-  const fg = variant === 'ghost' ? c.link : '#FFFFFF';
+  const fg = variant === 'ghost' ? c.link : variant === 'primary' ? c.onAccent : c.onSecondary;
   return (
     <Pressable
       accessibilityRole="button"

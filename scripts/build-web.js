@@ -18,8 +18,8 @@ const dist = path.join(root, 'dist');
 const base = (process.env.WEB_BASE_URL || '').replace(/\/$/, '');
 
 const NAME = 'מה שיש לי בראש';
-const LIGHT_BG = '#C2AE93'; // Ecru
-const DARK_BG = '#2B1610';
+const LIGHT_BG = '#1E1712'; // always dark
+const DARK_BG = '#1E1712';
 
 fs.rmSync(dist, { recursive: true, force: true });
 execSync('npx expo export --platform web --output-dir dist', {
@@ -117,7 +117,7 @@ const head = `
     <meta name="theme-color" content="${DARK_BG}" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="${NAME}" />
     <link rel="manifest" href="${base}/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="${base}/apple-touch-icon.png" />

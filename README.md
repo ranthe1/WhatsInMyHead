@@ -21,7 +21,7 @@ A private daily life tracker with an end-of-day journal, for iPhone. The whole a
 - Dates use the `he-IL` locale and weeks start on Sunday (א׳).
 - RTL is forced natively with the `expo-localization` config plugin (`forcesRTL`). In Expo Go, which ignores that setting, `src/app/_layout.tsx` calls `I18nManager.forceRTL` and reloads once on first launch.
 
-Palette: Etruscan Red `#C55347`, Ecru `#C2AE93`, Madder Brown `#762C19`, Taupe Brown `#7A4456`.
+Palette ("relaxing, dark", always dark): espresso browns `#1E1712` / `#2A211A`, beige text `#E8DCC6`, leaf green `#A3C293` for actions, and the silvery grey-green of זוטא לבנה `#A9B3A2` for secondary buttons.
 
 ## The web app (main way to use it)
 

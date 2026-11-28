@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Notifications from 'expo-notifications';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider, router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { DevSettings, I18nManager, Platform, Pressable, useColorScheme } from 'react-native';
 
@@ -85,7 +85,7 @@ function AppStack() {
 
 export default function RootLayout() {
   const scheme = useColorScheme();
-  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const base = DarkTheme; // the app is always dark
   const c = Colors[scheme === 'dark' ? 'dark' : 'light'];
   return (
     <ThemeProvider

@@ -206,7 +206,8 @@ function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
             key={k}
             onPress={() => setKind(k)}
             style={[styles.segmentItem, kind === k && { backgroundColor: c.accent }]}>
-            <Text style={{ color: kind === k ? '#fff' : c.textSecondary, fontWeight: '600', fontSize: 14 }}>
+            <Text
+              style={{ color: kind === k ? c.onAccent : c.textSecondary, fontWeight: '600', fontSize: 14 }}>
               {label}
             </Text>
           </Pressable>
