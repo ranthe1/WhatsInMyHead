@@ -186,7 +186,7 @@ function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
         <TextInput
           value={icon}
           onChangeText={setIcon}
-          placeholder="🙂"
+          placeholder="🧿"
           placeholderTextColor={c.textFaint}
           style={[inputStyle, { width: 52, textAlign: 'center' }]}
           accessibilityLabel="סמל (לא חובה)"
