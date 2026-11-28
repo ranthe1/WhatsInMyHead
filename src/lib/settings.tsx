@@ -1,4 +1,4 @@
-import { useSQLiteContext } from 'expo-sqlite';
+import { useDb } from '@/lib/db-provider';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { getSetting, setSetting } from '@/lib/db';
@@ -29,7 +29,7 @@ type Ctx = {
 const SettingsContext = createContext<Ctx | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const db = useSQLiteContext();
+  const db = useDb();
   const [settings, setSettings] = useState<Settings>(defaultSettings);
 
   useEffect(() => {

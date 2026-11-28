@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useDb } from '@/lib/db-provider';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -9,7 +9,7 @@ import { getLogs, getTrackers, setLog, type DayLogs, type Tracker } from '@/lib/
 
 /** The day's check-in: one row per tracker. Saves immediately. */
 export function TrackerList({ date, onChange }: { date: string; onChange?: (logs: DayLogs) => void }) {
-  const db = useSQLiteContext();
+  const db = useDb();
   const c = useTheme();
   const [trackers, setTrackers] = useState<Tracker[] | null>(null);
   const [logs, setLogs] = useState<DayLogs>({});
@@ -98,6 +98,7 @@ function CheckRow({
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
+      aria-checked={done}
       accessibilityLabel={tracker.name}
       onPress={() => {
         Haptics.impactAsync(

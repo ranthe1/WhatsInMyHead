@@ -1,22 +1,25 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
-import * as Sharing from 'expo-sharing';
-import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Label } from '@/components/ui';
 import { Fonts, Spacing, useTheme } from '@/constants/theme';
 import { formatTime, todayKey } from '@/lib/dates';
+import { Alert } from '@/lib/alert';
+import { backupSupported, makeBackup, pickAndRestoreBackup } from '@/lib/backup';
+import { useDb } from '@/lib/db-provider';
 import { buildCsv } from '@/lib/export';
 import { ensureNotificationPermission } from '@/lib/reminders';
+import { saveFile } from '@/lib/save-file';
 import { useSettings } from '@/lib/settings';
+
+const isWeb = Platform.OS === 'web';
 
 export default function SettingsScreen() {
   const c = useTheme();
-  const db = useSQLiteContext();
+  const db = useDb();
   const insets = useSafeAreaInsets();
   const { settings, update } = useSettings();
   const [showAndroidPicker, setShowAndroidPicker] = useState(false);
@@ -34,17 +37,25 @@ export default function SettingsScreen() {
 
   const exportAll = async () => {
     const csv = await buildCsv(db);
-    const file = new File(Paths.cache, `WhatsInMyHead-${todayKey()}.csv`);
-    if (file.exists) file.delete();
-    file.create();
-    file.write(csv);
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(file.uri, {
-        mimeType: 'text/csv',
-        UTI: 'public.comma-separated-values-text',
-        dialogTitle: 'ייצוא',
-      });
-    }
+    await saveFile(`WhatsInMyHead-${todayKey()}.csv`, csv, 'text/csv', 'public.comma-separated-values-text');
+  };
+
+  const backup = async () => {
+    await saveFile(`WhatsInMyHead-backup-${todayKey()}.json`, await makeBackup(db), 'application/json');
+  };
+
+  const restore = () => {
+    Alert.alert('לשחזר מגיבוי?', 'כל מה שיש עכשיו באפליקציה יוחלף בתוכן של קובץ הגיבוי.', [
+      { text: 'ביטול', style: 'cancel' },
+      {
+        text: 'שחזור',
+        style: 'destructive',
+        onPress: async () => {
+          const result = await pickAndRestoreBackup();
+          if (result === 'invalid') Alert.alert('הקובץ הזה לא נראה כמו גיבוי של האפליקציה.');
+        },
+      },
+    ]);
   };
 
   return (
@@ -64,63 +75,83 @@ export default function SettingsScreen() {
         </Card>
       </Pressable>
 
-      <Label style={styles.section}>תזכורת ערב</Label>
-      <Card>
-        <View style={styles.row}>
-          <Text style={[styles.rowText, { color: c.text }]}>תזכיר לי לסכם את היום</Text>
-          <Switch
-            value={settings.reminderEnabled}
-            onValueChange={toggleReminder}
-            trackColor={{ true: c.accent }}
-          />
-        </View>
-        {settings.reminderEnabled && (
-          <View style={styles.row}>
-            <Text style={[styles.rowText, { color: c.text }]}>שעה</Text>
-            {Platform.OS === 'ios' ? (
-              <DateTimePicker
-                mode="time"
-                display="compact"
-                value={timeValue}
-                accentColor={c.accent}
-                onValueChange={(_, d) =>
-                  update({ reminderHour: d.getHours(), reminderMinute: d.getMinutes() })
-                }
+      {!isWeb && (
+        <>
+          <Label style={styles.section}>תזכורת ערב</Label>
+          <Card>
+            <View style={styles.row}>
+              <Text style={[styles.rowText, { color: c.text }]}>תזכיר לי לסכם את היום</Text>
+              <Switch
+                value={settings.reminderEnabled}
+                onValueChange={toggleReminder}
+                trackColor={{ true: c.accent }}
               />
-            ) : (
-              <>
-                <Pressable onPress={() => setShowAndroidPicker(true)}>
-                  <Text style={[styles.rowText, { color: c.accent }]}>
-                    {formatTime(settings.reminderHour, settings.reminderMinute)}
-                  </Text>
-                </Pressable>
-                {showAndroidPicker && (
+            </View>
+            {settings.reminderEnabled && (
+              <View style={styles.row}>
+                <Text style={[styles.rowText, { color: c.text }]}>שעה</Text>
+                {Platform.OS === 'ios' ? (
                   <DateTimePicker
                     mode="time"
+                    display="compact"
                     value={timeValue}
-                    onValueChange={(_, d) => {
-                      setShowAndroidPicker(false);
-                      update({ reminderHour: d.getHours(), reminderMinute: d.getMinutes() });
-                    }}
-                    onDismiss={() => setShowAndroidPicker(false)}
+                    accentColor={c.accent}
+                    onValueChange={(_, d) =>
+                      update({ reminderHour: d.getHours(), reminderMinute: d.getMinutes() })
+                    }
                   />
+                ) : (
+                  <>
+                    <Pressable onPress={() => setShowAndroidPicker(true)}>
+                      <Text style={[styles.rowText, { color: c.accent }]}>
+                        {formatTime(settings.reminderHour, settings.reminderMinute)}
+                      </Text>
+                    </Pressable>
+                    {showAndroidPicker && (
+                      <DateTimePicker
+                        mode="time"
+                        value={timeValue}
+                        onValueChange={(_, d) => {
+                          setShowAndroidPicker(false);
+                          update({ reminderHour: d.getHours(), reminderMinute: d.getMinutes() });
+                        }}
+                        onDismiss={() => setShowAndroidPicker(false)}
+                      />
+                    )}
+                  </>
                 )}
-              </>
+              </View>
             )}
-          </View>
-        )}
-        <Text style={[styles.hint, { color: c.textSecondary }]}>לא תגיע בימים שכבר כתבת בהם.</Text>
-      </Card>
+            <Text style={[styles.hint, { color: c.textSecondary }]}>לא תגיע בימים שכבר כתבת בהם.</Text>
+          </Card>
+        </>
+      )}
 
       <Label style={styles.section}>המידע שלי</Label>
       <Card>
         <Text style={[styles.hint, { color: c.textSecondary, fontSize: 14, lineHeight: 20 }]}>
-          הכול נשמר רק בטלפון הזה, בלי חשבון ובלי ענן, ונכלל בגיבוי הרגיל של האייפון. אתה יכול לייצא את הכול
-          לטבלה שנפתחת באקסל, Numbers או Google Sheets: שורה לכל יום, עמודה לכל מעקב, והכתיבה שלך (התמונות
-          נשארות בטלפון).
+          {isWeb
+            ? 'הכול נשמר רק בדפדפן בטלפון הזה, בלי חשבון ובלי ענן. אם תמחק את נתוני הספארי, הכול יימחק, אז כדאי לשמור גיבוי מדי פעם.'
+            : 'הכול נשמר רק בטלפון הזה, בלי חשבון ובלי ענן, ונכלל בגיבוי הרגיל של האייפון.'}
         </Text>
         <Button title="ייצוא לטבלה (אקסל)" variant="secondary" onPress={exportAll} />
+        <Text style={[styles.hint, { color: c.textSecondary }]}>
+          שורה לכל יום, עמודה לכל מעקב, והכתיבה שלך. נפתח באקסל, Numbers או Google Sheets.
+        </Text>
       </Card>
+
+      {backupSupported && (
+        <>
+          <Label style={styles.section}>גיבוי</Label>
+          <Card>
+            <Button title="שמירת גיבוי מלא" variant="secondary" onPress={backup} />
+            <Text style={[styles.hint, { color: c.textSecondary }]}>
+              קובץ אחד עם הכול, כולל התמונות. כדאי לשמור אותו ב־Files או ב־iCloud Drive.
+            </Text>
+            <Button title="שחזור מגיבוי" variant="ghost" onPress={restore} />
+          </Card>
+        </>
+      )}
     </ScrollView>
   );
 }

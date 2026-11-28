@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useDb } from '@/lib/db-provider';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, Platform } from 'react-native';
+
+import { Alert } from '@/lib/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TrackerList } from '@/components/trackers';
@@ -27,7 +29,7 @@ function streakFrom(dates: string[], today: string): number {
 
 export default function TodayScreen() {
   const c = useTheme();
-  const db = useSQLiteContext();
+  const db = useDb();
   const insets = useSafeAreaInsets();
   const { settings, update, refreshReminders } = useSettings();
 
@@ -155,7 +157,7 @@ export default function TodayScreen() {
       )}
 
       {/* Reminder onboarding */}
-      {!settings.reminderEnabled && !settings.reminderAsked && (
+      {Platform.OS !== 'web' && !settings.reminderEnabled && !settings.reminderAsked && (
         <Card style={{ backgroundColor: c.secondarySoft, borderColor: c.secondarySoft }}>
           <Text style={[styles.cardTitle, { color: c.text }]}>תזכורת קטנה בערב?</Text>
           <Text style={[styles.body, { color: c.textSecondary }]}>

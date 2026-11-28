@@ -1,11 +1,10 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useDb } from '@/lib/db-provider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -14,7 +13,10 @@ import {
   Text,
   TextInput,
   View,
+  Platform,
 } from 'react-native';
+
+import { Alert } from '@/lib/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TrackerList } from '@/components/trackers';
@@ -39,7 +41,7 @@ const empty: Draft = { body: '', mood: null, place: null, lat: null, lon: null, 
 
 export default function EntryScreen() {
   const c = useTheme();
-  const db = useSQLiteContext();
+  const db = useDb();
   const insets = useSafeAreaInsets();
   const { refreshReminders } = useSettings();
   const params = useLocalSearchParams<{ date: string }>();
@@ -223,14 +225,23 @@ export default function EntryScreen() {
             </Pressable>
           ) : (
             <View style={styles.metaRow}>
-              <Pressable onPress={locate} hitSlop={6} disabled={locating}>
-                <Text style={[styles.meta, { color: c.accent }]}>
-                  {locating ? 'מחפש מיקום…' : '📍 הוספת מקום'}
-                </Text>
-              </Pressable>
-              <Pressable onPress={() => setEditingPlace(true)} hitSlop={6}>
-                <Text style={[styles.meta, { color: c.textFaint }]}>או תקליד</Text>
-              </Pressable>
+              {Platform.OS === 'web' ? (
+                // On the web, turning GPS into a city name needs an outside service, so the place is typed.
+                <Pressable onPress={() => setEditingPlace(true)} hitSlop={6}>
+                  <Text style={[styles.meta, { color: c.accent }]}>📍 הוספת מקום</Text>
+                </Pressable>
+              ) : (
+                <>
+                  <Pressable onPress={locate} hitSlop={6} disabled={locating}>
+                    <Text style={[styles.meta, { color: c.accent }]}>
+                      {locating ? 'מחפש מיקום…' : '📍 הוספת מקום'}
+                    </Text>
+                  </Pressable>
+                  <Pressable onPress={() => setEditingPlace(true)} hitSlop={6}>
+                    <Text style={[styles.meta, { color: c.textFaint }]}>או תקליד</Text>
+                  </Pressable>
+                </>
+              )}
             </View>
           )}
         </View>
@@ -321,7 +332,7 @@ const styles = StyleSheet.create({
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   metaRow: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
   meta: { fontSize: 15 },
-  placeInput: { flex: 1, fontSize: 15, borderBottomWidth: 1, paddingVertical: 4 },
+  placeInput: { flex: 1, fontSize: 16, borderBottomWidth: 1, paddingVertical: 4 },
   body: { fontSize: 19, lineHeight: 29, fontFamily: Fonts.serif, minHeight: 200, padding: 0 },
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   photo: { width: 104, height: 104, borderRadius: 12 },

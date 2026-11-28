@@ -1,12 +1,12 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Notifications from 'expo-notifications';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
 import { useEffect, useRef } from 'react';
-import { DevSettings, I18nManager, Platform, useColorScheme } from 'react-native';
+import { DevSettings, I18nManager, Platform, Pressable, useColorScheme } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import { isValidKey } from '@/lib/dates';
-import { DB_NAME, migrate } from '@/lib/db';
+import { DbProvider } from '@/lib/db-provider';
 import { SettingsProvider } from '@/lib/settings';
 
 // The whole app is Hebrew, so lay everything out right-to-left.
@@ -16,10 +16,6 @@ if (Platform.OS === 'web') {
   if (typeof document !== 'undefined') {
     document.documentElement.dir = 'rtl';
     document.documentElement.lang = 'he';
-    // The web build of NativeTabs hard-codes dir="ltr" on its container; undo that.
-    const style = document.createElement('style');
-    style.textContent = '[dir="ltr"] { direction: rtl; }';
-    document.head.appendChild(style);
   }
 } else if (!I18nManager.isRTL) {
   I18nManager.allowRTL(true);
@@ -65,6 +61,19 @@ function AppStack() {
           headerTintColor: c.accent,
           headerTitleStyle: { color: c.text },
           contentStyle: { backgroundColor: c.background },
+          // Web: the stock back arrow doesn't know the page is RTL, so draw our own pointing right.
+          ...(Platform.OS === 'web' && {
+            headerLeft: () => (
+              <Pressable
+                onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+                accessibilityRole="button"
+                accessibilityLabel="חזרה"
+                hitSlop={10}
+                style={{ paddingHorizontal: 8 }}>
+                <Ionicons name="arrow-forward" size={24} color={c.accent} />
+              </Pressable>
+            ),
+          }),
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="entry/[date]" options={{ title: '', headerBackTitle: 'חזרה' }} />
@@ -84,11 +93,11 @@ export default function RootLayout() {
         ...base,
         colors: { ...base.colors, background: c.background, primary: c.accent, card: c.background },
       }}>
-      <SQLiteProvider databaseName={DB_NAME} onInit={migrate}>
+      <DbProvider>
         <SettingsProvider>
           <AppStack />
         </SettingsProvider>
-      </SQLiteProvider>
+      </DbProvider>
     </ThemeProvider>
   );
 }

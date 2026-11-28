@@ -1,0 +1,13 @@
+# Alternative host (works with a private repo): connect the repo on netlify.com — these settings are picked up automatically.
+[build]
+  command = "node scripts/build-web.js"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Deep links (e.g. /journal) load the app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

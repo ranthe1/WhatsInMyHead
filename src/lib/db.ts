@@ -1,39 +1,19 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Mood } from '@/constants/theme';
+import {
+  hasContent,
+  type DayLogs,
+  type Entry,
+  type LogRow,
+  type Tracker,
+  type TrackerKind,
+} from '@/lib/db-shared';
 
-// ---------- types ----------
+export * from '@/lib/db-shared';
 
-export type Entry = {
-  date: string; // YYYY-MM-DD
-  body: string;
-  mood: Mood | null;
-  place: string | null;
-  lat: number | null;
-  lon: number | null;
-  photos: string[]; // file names inside the photos directory
-  createdAt: number;
-  updatedAt: number;
-};
-
-/** "check" = did it / didn't (value 1). "number" = an amount, e.g. minutes of Spanish. */
-export type TrackerKind = 'check' | 'number';
-
-export type Tracker = {
-  id: number;
-  name: string;
-  icon: string;
-  kind: TrackerKind;
-  unit: string | null;
-  step: number;
-  position: number;
-  archived: boolean;
-};
-
-/** tracker id → value for one day */
-export type DayLogs = Record<number, number>;
-
-export type LogRow = { date: string; tracker_id: number; value: number };
+/** On iOS/Android the store is SQLite. (Web uses db.web.ts with IndexedDB.) */
+export type Db = SQLiteDatabase;
 
 type EntryRow = {
   date: string;
@@ -80,7 +60,7 @@ function safeParse(json: string): string[] {
 
 export const DB_NAME = 'daybook.db';
 
-export async function migrate(db: SQLiteDatabase) {
+export async function migrate(db: Db) {
   const { user_version } = (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version')) ?? {
     user_version: 0,
   };
@@ -146,22 +126,17 @@ export async function migrate(db: SQLiteDatabase) {
 
 // ---------- entries ----------
 
-/** A journal page counts as "written" if it has any content at all. */
-export function hasContent(e: Pick<Entry, 'body' | 'mood' | 'photos'> | null | undefined): boolean {
-  return !!e && (e.body.trim().length > 0 || e.mood != null || e.photos.length > 0);
-}
-
-export async function getEntry(db: SQLiteDatabase, date: string): Promise<Entry | null> {
+export async function getEntry(db: Db, date: string): Promise<Entry | null> {
   const row = await db.getFirstAsync<EntryRow>('SELECT * FROM entries WHERE date = ?', date);
   return row ? entryFromRow(row) : null;
 }
 
-export async function getAllEntries(db: SQLiteDatabase): Promise<Entry[]> {
+export async function getAllEntries(db: Db): Promise<Entry[]> {
   const rows = await db.getAllAsync<EntryRow>('SELECT * FROM entries ORDER BY date DESC');
   return rows.map(entryFromRow).filter(hasContent);
 }
 
-export async function saveEntry(db: SQLiteDatabase, e: Omit<Entry, 'createdAt' | 'updatedAt'>) {
+export async function saveEntry(db: Db, e: Omit<Entry, 'createdAt' | 'updatedAt'>) {
   const now = Date.now();
   await db.runAsync(
     `INSERT INTO entries (date, body, mood, place, lat, lon, photos, created_at, updated_at)
@@ -181,18 +156,18 @@ export async function saveEntry(db: SQLiteDatabase, e: Omit<Entry, 'createdAt' |
   );
 }
 
-export async function deleteEntry(db: SQLiteDatabase, date: string) {
+export async function deleteEntry(db: Db, date: string) {
   await db.runAsync('DELETE FROM entries WHERE date = ?', date);
 }
 
 /** Dates that have a journal page, newest first. */
-export async function getWrittenDates(db: SQLiteDatabase): Promise<string[]> {
+export async function getWrittenDates(db: Db): Promise<string[]> {
   return (await getAllEntries(db)).map((e) => e.date);
 }
 
 // ---------- trackers ----------
 
-export async function getTrackers(db: SQLiteDatabase, includeArchived = false): Promise<Tracker[]> {
+export async function getTrackers(db: Db, includeArchived = false): Promise<Tracker[]> {
   const rows = await db.getAllAsync<TrackerRow>(
     `SELECT id, name, icon, kind, unit, step, position, archived FROM trackers
      ${includeArchived ? '' : 'WHERE archived = 0'} ORDER BY position, id`,
@@ -201,7 +176,7 @@ export async function getTrackers(db: SQLiteDatabase, includeArchived = false): 
 }
 
 export async function addTracker(
-  db: SQLiteDatabase,
+  db: Db,
   t: { name: string; icon: string; kind: TrackerKind; unit: string | null; step: number },
 ) {
   const max = await db.getFirstAsync<{ p: number | null }>('SELECT MAX(position) AS p FROM trackers');
@@ -218,7 +193,7 @@ export async function addTracker(
 }
 
 export async function updateTracker(
-  db: SQLiteDatabase,
+  db: Db,
   id: number,
   patch: Partial<Pick<Tracker, 'name' | 'icon' | 'unit' | 'step'>>,
 ) {
@@ -232,12 +207,12 @@ export async function updateTracker(
 }
 
 /** Removing a tracker hides it but keeps its history. */
-export async function archiveTracker(db: SQLiteDatabase, id: number) {
+export async function archiveTracker(db: Db, id: number) {
   await db.runAsync('UPDATE trackers SET archived = 1 WHERE id = ?', id);
 }
 
 /** Persist a new order (array of ids, top to bottom). */
-export async function reorderTrackers(db: SQLiteDatabase, ids: number[]) {
+export async function reorderTrackers(db: Db, ids: number[]) {
   await db.withTransactionAsync(async () => {
     for (let i = 0; i < ids.length; i++) {
       await db.runAsync('UPDATE trackers SET position = ? WHERE id = ?', i, ids[i]);
@@ -245,12 +220,12 @@ export async function reorderTrackers(db: SQLiteDatabase, ids: number[]) {
   });
 }
 
-export async function getLogs(db: SQLiteDatabase, date: string): Promise<DayLogs> {
+export async function getLogs(db: Db, date: string): Promise<DayLogs> {
   const rows = await db.getAllAsync<LogRow>('SELECT * FROM tracker_logs WHERE date = ?', date);
   return Object.fromEntries(rows.map((r) => [r.tracker_id, r.value]));
 }
 
-export async function getLogsBetween(db: SQLiteDatabase, from: string, to: string): Promise<LogRow[]> {
+export async function getLogsBetween(db: Db, from: string, to: string): Promise<LogRow[]> {
   return db.getAllAsync<LogRow>(
     'SELECT * FROM tracker_logs WHERE date >= ? AND date <= ? ORDER BY date',
     from,
@@ -258,12 +233,12 @@ export async function getLogsBetween(db: SQLiteDatabase, from: string, to: strin
   );
 }
 
-export async function getAllLogs(db: SQLiteDatabase): Promise<LogRow[]> {
+export async function getAllLogs(db: Db): Promise<LogRow[]> {
   return db.getAllAsync<LogRow>('SELECT * FROM tracker_logs ORDER BY date');
 }
 
 /** value null / 0 clears the log for that day. */
-export async function setLog(db: SQLiteDatabase, date: string, trackerId: number, value: number | null) {
+export async function setLog(db: Db, date: string, trackerId: number, value: number | null) {
   if (value == null || value <= 0) {
     await db.runAsync('DELETE FROM tracker_logs WHERE date = ? AND tracker_id = ?', date, trackerId);
   } else {
@@ -277,23 +252,9 @@ export async function setLog(db: SQLiteDatabase, date: string, trackerId: number
   }
 }
 
-const MINUTE_UNITS = ['דק׳', "דק'", 'דק', 'דקות', 'min'];
-
-/** 90 minutes → "1 ש׳ 30 דק׳"; other units as-is. */
-export function formatAmount(value: number, unit: string | null): string {
-  const n = Math.round(value * 100) / 100;
-  if (unit && MINUTE_UNITS.includes(unit.trim())) {
-    if (n < 60) return `${n} דק׳`;
-    const h = Math.floor(n / 60);
-    const m = Math.round(n % 60);
-    return m ? `${h} ש׳ ${m} דק׳` : `${h} ש׳`;
-  }
-  return unit ? `${n} ${unit}` : String(n);
-}
-
 // ---------- settings (small key/value store) ----------
 
-export async function getSetting<T>(db: SQLiteDatabase, key: string, fallback: T): Promise<T> {
+export async function getSetting<T>(db: Db, key: string, fallback: T): Promise<T> {
   const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key);
   if (!row) return fallback;
   try {
@@ -303,7 +264,7 @@ export async function getSetting<T>(db: SQLiteDatabase, key: string, fallback: T
   }
 }
 
-export async function setSetting(db: SQLiteDatabase, key: string, value: unknown) {
+export async function setSetting(db: Db, key: string, value: unknown) {
   await db.runAsync(
     'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
     key,

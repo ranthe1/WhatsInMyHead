@@ -1,4 +1,4 @@
-import type { SQLiteDatabase } from 'expo-sqlite';
+import type { Db } from '@/lib/db';
 
 import { moodInfo } from '@/constants/theme';
 import { LOCALE, fromKey } from '@/lib/dates';
@@ -16,7 +16,7 @@ function cell(v: string | number | null | undefined): string {
  * Columns: date, weekday, mood, one column per tracker, place, journal text.
  * Starts with a UTF-8 BOM so Excel shows Hebrew correctly.
  */
-export async function buildCsv(db: SQLiteDatabase): Promise<string> {
+export async function buildCsv(db: Db): Promise<string> {
   const trackers = await getTrackers(db, true);
   const logs = await getAllLogs(db);
   const entries = await getAllEntries(db);

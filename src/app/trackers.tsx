@@ -1,16 +1,9 @@
 import { useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useDb } from '@/lib/db-provider';
 import { useCallback, useState } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { Alert } from '@/lib/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Label } from '@/components/ui';
@@ -28,7 +21,7 @@ import {
 /** Add, rename, reorder and remove the things you track each day. */
 export default function TrackersScreen() {
   const c = useTheme();
-  const db = useSQLiteContext();
+  const db = useDb();
   const insets = useSafeAreaInsets();
   const [trackers, setTrackers] = useState<Tracker[]>([]);
 
@@ -156,7 +149,7 @@ const SUGGESTIONS: { name: string; icon: string; kind: TrackerKind; unit?: strin
 
 function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
   const c = useTheme();
-  const db = useSQLiteContext();
+  const db = useDb();
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('');
   const [kind, setKind] = useState<TrackerKind>('check');

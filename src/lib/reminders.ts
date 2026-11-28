@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import type { SQLiteDatabase } from 'expo-sqlite';
+import type { Db } from '@/lib/db';
 
 import { addDays, fromKey, todayKey } from '@/lib/dates';
 import { getWrittenDates } from '@/lib/db';
@@ -27,7 +27,7 @@ export async function ensureNotificationPermission(): Promise<boolean> {
   return req.granted;
 }
 
-export async function rescheduleReminders(db: SQLiteDatabase, settings: Settings) {
+export async function rescheduleReminders(db: Db, settings: Settings) {
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!settings.reminderEnabled) return;
   const perm = await Notifications.getPermissionsAsync();

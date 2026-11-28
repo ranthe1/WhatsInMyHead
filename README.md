@@ -12,7 +12,7 @@ A private daily life tracker with an end-of-day journal, for iPhone. The whole a
 - **Mood**: one tap, five levels.
 - **End-of-day journal**: free writing that saves as you type, plus photos and place. The same page lets you fix the checkmarks for any past day.
 - **Journal tab**: a month calendar coloured by mood (a dot marks days with checkmarks), monthly stats per tracker (*Worked out 12 of 28 days*, *Spanish 6h 30m on 9 days*), every logged day, and search.
-- **Evening reminder**: one notification at a time you choose, skipped on days you've already journaled. Tapping it opens that day.
+- **Evening reminder** (native app only): one notification at a time you choose, skipped on days you've already journaled.
 - **Privacy**: everything stays on the phone (SQLite plus a photos folder). Settings exports everything as a CSV spreadsheet (one row per day, one column per tracker, plus mood, place and journal text) that opens in Excel, Numbers or Google Sheets.
 
 ## Hebrew & RTL
@@ -23,17 +23,31 @@ A private daily life tracker with an end-of-day journal, for iPhone. The whole a
 
 Palette: Etruscan Red `#C55347`, Ecru `#C2AE93`, Madder Brown `#762C19`, Taupe Brown `#7A4456`.
 
-## Run it on your iPhone (quickest)
+## The web app (main way to use it)
 
-1. Install **Expo Go** from the App Store.
-2. On a computer with Node 20+:
-   ```bash
-   npm install
-   npx expo start
-   ```
-3. Scan the QR code with the iPhone camera. The phone and computer need to be on the same Wi-Fi; otherwise use `npx expo start --tunnel`.
+The app runs in Safari and installs to the iPhone home screen. It's free, with no App Store and no computer needed after setup.
 
-Data entered in Expo Go lives inside Expo Go. For a real install with its own icon and storage, use `npx eas-cli@latest build --profile preview --platform ios` (requires an Apple Developer account), or `npx expo run:ios --device` on a Mac with Xcode.
+- **Install on iPhone:** open the site in Safari, tap Share, then *Add to Home Screen*. It opens full-screen with its own icon and works offline.
+- **Data:** stored in the browser on that phone (IndexedDB, with photos resized to at most 1600px). Settings → *שמירת גיבוי מלא* saves one file with everything, photos included. *שחזור מגיבוי* restores it. Clearing Safari's website data deletes the journal, so save a backup now and then.
+- **Export:** Settings → *ייצוא לטבלה (אקסל)* creates a CSV spreadsheet (UTF-8 with BOM, so Hebrew shows correctly in Excel).
+- **Not in the web version:** reminders, and GPS place lookup (turning coordinates into a city name would need an outside service). You type the place yourself.
+
+### Hosting (free)
+
+- **GitHub Pages:** `.github/workflows/deploy-web.yml` builds and publishes on every push to `main`. Set it up once under Settings → Pages → Source: *GitHub Actions*. The site is `https://<user>.github.io/WhatsInMyHead/`. Free Pages requires a **public** repo. The repo contains only code; your journal never leaves your phone.
+- **Netlify** (works with a private repo): connect the repo at netlify.com and `netlify.toml` supplies the settings.
+
+### Build it yourself
+
+```bash
+npm install
+npm run build:web                                    # → dist/, served from /
+WEB_BASE_URL=/WhatsInMyHead npm run build:web        # → dist/, served from /WhatsInMyHead/
+```
+
+## Native iPhone app (optional, not in use)
+
+The same code still builds as a native iOS app (SQLite, reminders, GPS). You can run it in **Expo Go** with `npx expo start`, or, with an Apple Developer account, `npx eas-cli@latest build --platform ios`.
 
 ## Code map
 
@@ -45,6 +59,8 @@ Data entered in Expo Go lives inside Expo Go. For a real install with its own ic
 | `src/app/trackers.tsx` | Add, edit, reorder and remove trackers |
 | `src/app/entry/[date].tsx` | One day: check-in, mood, writing, photos, place |
 | `src/components/trackers.tsx` | The checkmark and stepper rows |
-| `src/lib/db.ts` | SQLite schema, migrations and queries |
+| `src/lib/db.ts` / `db.web.ts` | Storage: SQLite (native) and IndexedDB (web), same API |
+| `src/lib/backup.web.ts` | Full backup and restore (web) |
+| `scripts/build-web.js` | Web build: PWA tags, manifest, offline service worker |
 | `src/lib/reminders.ts` | Evening notifications |
 | `src/constants/theme.ts` | Colours and mood scale |
