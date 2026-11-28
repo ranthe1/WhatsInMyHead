@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { Mood } from '@/constants/theme';
+import { cleanMoods } from '@/constants/theme';
 import {
   hasContent,
   type DayLogs,
@@ -19,6 +19,7 @@ type EntryRow = {
   date: string;
   body: string;
   mood: number | null;
+  moods: string | null;
   place: string | null;
   lat: number | null;
   lon: number | null;
@@ -32,7 +33,7 @@ type TrackerRow = Omit<Tracker, 'archived' | 'kind'> & { archived: number; kind:
 const entryFromRow = (r: EntryRow): Entry => ({
   date: r.date,
   body: r.body,
-  mood: (r.mood as Mood | null) ?? null,
+  moods: cleanMoods(safeParseAny(r.moods)),
   place: r.place,
   lat: r.lat,
   lon: r.lon,
@@ -46,6 +47,14 @@ const trackerFromRow = (r: TrackerRow): Tracker => ({
   kind: r.kind === 'number' ? 'number' : 'check',
   archived: !!r.archived,
 });
+
+function safeParseAny(json: string | null): unknown {
+  try {
+    return json ? JSON.parse(json) : null;
+  } catch {
+    return null;
+  }
+}
 
 function safeParse(json: string): string[] {
   try {
@@ -122,6 +131,15 @@ export async function migrate(db: Db) {
       PRAGMA user_version = 3;
     `);
   }
+  if (user_version < 4) {
+    // Mood went from a 1–5 scale to a set of emoji options.
+    await db.execAsync(`
+      ALTER TABLE entries ADD COLUMN moods TEXT NOT NULL DEFAULT '[]';
+      UPDATE entries SET moods = '["😁"]' WHERE mood IN (4, 5);
+      UPDATE entries SET moods = '["😕"]' WHERE mood IN (1, 2);
+      PRAGMA user_version = 4;
+    `);
+  }
 }
 
 // ---------- entries ----------
@@ -139,14 +157,14 @@ export async function getAllEntries(db: Db): Promise<Entry[]> {
 export async function saveEntry(db: Db, e: Omit<Entry, 'createdAt' | 'updatedAt'>) {
   const now = Date.now();
   await db.runAsync(
-    `INSERT INTO entries (date, body, mood, place, lat, lon, photos, created_at, updated_at)
+    `INSERT INTO entries (date, body, moods, place, lat, lon, photos, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(date) DO UPDATE SET
-       body = excluded.body, mood = excluded.mood, place = excluded.place,
+       body = excluded.body, moods = excluded.moods, place = excluded.place,
        lat = excluded.lat, lon = excluded.lon, photos = excluded.photos, updated_at = excluded.updated_at`,
     e.date,
     e.body,
-    e.mood,
+    JSON.stringify(e.moods),
     e.place,
     e.lat,
     e.lon,

@@ -3,6 +3,7 @@
  * IndexedDB after every change. Same exported API as db.ts (SQLite) so the
  * screens don't care which one they talk to.
  */
+import { cleanMoods, moodsFromLegacy } from '@/constants/theme';
 import {
   hasContent,
   type DayLogs,
@@ -84,8 +85,26 @@ export function isSnapshot(v: unknown): v is Snapshot {
 export async function openWebDb(): Promise<Db> {
   const stored = await idbGet<Snapshot>('kv', SNAPSHOT_KEY);
   const db = new Db(isSnapshot(stored) ? stored : emptySnapshot());
-  if (!stored) await db.save();
+  if (!stored || upgradeMoods(db.data)) await db.save();
   return db;
+}
+
+/** Entries saved before moods became options have a numeric `mood`; convert them. Also used on restore. */
+export function upgradeMoods(data: Snapshot): boolean {
+  let changed = false;
+  for (const e of Object.values(data.entries) as (Entry & { mood?: unknown })[]) {
+    if (!Array.isArray(e.moods)) {
+      e.moods = moodsFromLegacy(e.mood);
+      changed = true;
+    } else {
+      e.moods = cleanMoods(e.moods);
+    }
+    if ('mood' in e) {
+      delete e.mood;
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 export const DB_NAME = 'whatsinmyhead';
@@ -108,6 +127,7 @@ export async function saveEntry(db: Db, e: Omit<Entry, 'createdAt' | 'updatedAt'
   const prev = db.data.entries[e.date];
   db.data.entries[e.date] = {
     ...e,
+    moods: [...e.moods],
     photos: [...e.photos],
     createdAt: prev?.createdAt ?? now,
     updatedAt: now,

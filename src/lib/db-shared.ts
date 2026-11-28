@@ -5,7 +5,7 @@ import type { Mood } from '@/constants/theme';
 export type Entry = {
   date: string; // YYYY-MM-DD
   body: string;
-  mood: Mood | null;
+  moods: Mood[];
   place: string | null;
   lat: number | null;
   lon: number | null;
@@ -36,8 +36,8 @@ export type LogRow = { date: string; tracker_id: number; value: number };
 // ---------- helpers ----------
 
 /** A journal page counts as "written" if it has any content at all. */
-export function hasContent(e: Pick<Entry, 'body' | 'mood' | 'photos'> | null | undefined): boolean {
-  return !!e && (e.body.trim().length > 0 || e.mood != null || e.photos.length > 0);
+export function hasContent(e: Pick<Entry, 'body' | 'moods' | 'photos'> | null | undefined): boolean {
+  return !!e && (e.body.trim().length > 0 || e.moods.length > 0 || e.photos.length > 0);
 }
 
 const MINUTE_UNITS = ['דק׳', "דק'", 'דק', 'דקות', 'min'];

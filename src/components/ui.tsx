@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/text';
-import { Moods, Spacing, useTheme, type Mood } from '@/constants/theme';
+import { Moods, Spacing, cleanMoods, useTheme, type Mood } from '@/constants/theme';
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
@@ -51,40 +51,52 @@ export function Button({
   );
 }
 
+/** Day moods: pick any that fit; tap again to remove. */
 export function MoodPicker({
   value,
   onChange,
   compact,
 }: {
-  value: Mood | null;
-  onChange: (m: Mood | null) => void;
+  value: Mood[];
+  onChange: (moods: Mood[]) => void;
   compact?: boolean;
 }) {
   const c = useTheme();
   return (
-    <View style={styles.moodRow}>
+    <View style={[styles.moodGrid, compact && styles.moodGridCompact]}>
       {Moods.map((m) => {
-        const selected = value === m.value;
+        const selected = value.includes(m.id);
         return (
           <Pressable
-            key={m.value}
-            accessibilityRole="button"
-            accessibilityLabel={`מצב רוח: ${m.label}`}
-            accessibilityState={{ selected }}
+            key={m.id}
+            accessibilityRole="checkbox"
+            accessibilityLabel={m.label}
+            accessibilityState={{ checked: selected }}
+            aria-checked={selected}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-              onChange(selected ? null : m.value);
+              onChange(selected ? value.filter((x) => x !== m.id) : cleanMoods([...value, m.id]));
             }}
             style={[
               styles.moodItem,
+              compact && styles.moodItemCompact,
               {
-                backgroundColor: selected ? m.color : c.card,
-                borderColor: selected ? m.color : c.border,
+                backgroundColor: selected ? c.accentSoft : c.card,
+                borderColor: selected ? c.accent : c.border,
               },
             ]}>
-            <Text style={{ fontSize: compact ? 20 : 24 }}>{m.emoji}</Text>
+            <Text
+              style={[
+                styles.moodEmoji,
+                compact && { fontSize: 22 },
+                !selected && value.length > 0 && styles.moodDim,
+              ]}>
+              {m.id}
+            </Text>
             {!compact && (
-              <Text style={[styles.moodLabel, { color: selected ? m.onColor : c.textSecondary }]}>
+              <Text
+                style={[styles.moodLabel, { color: selected ? c.text : c.textSecondary }]}
+                numberOfLines={1}>
                 {m.label}
               </Text>
             )}
@@ -116,14 +128,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: { fontSize: 16, fontWeight: '600' },
-  moodRow: { flexDirection: 'row', gap: Spacing.sm },
+  moodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  moodGridCompact: { gap: 6 },
   moodItem: {
-    flex: 1,
+    width: '22.6%',
+    flexGrow: 1,
     alignItems: 'center',
     paddingVertical: 10,
     borderRadius: 14,
     borderWidth: 1,
-    gap: 2,
+    gap: 3,
   },
-  moodLabel: { fontSize: 11, fontWeight: '600' },
+  moodItemCompact: { width: '11%', paddingVertical: 8, borderRadius: 12 },
+  moodEmoji: { fontSize: 26 },
+  // Once something is picked, unpicked options fade back a little.
+  moodDim: { opacity: 0.55 },
+  moodLabel: { fontSize: 12, fontWeight: '600' },
 });

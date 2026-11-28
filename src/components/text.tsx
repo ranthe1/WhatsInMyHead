@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import {
+  Platform,
   Text as RNText,
   TextInput as RNTextInput,
   StyleSheet,
@@ -29,6 +30,10 @@ export function Text(props: ComponentProps<typeof RNText>) {
   return <RNText {...props} style={withFont(props.style)} />;
 }
 
+// On the web an *empty* field doesn't know it's Hebrew yet, so its hint text
+// would sit on the left. Right-align by default (explicit textAlign still wins).
+const webRtl = Platform.OS === 'web' ? { textAlign: 'right' as const } : null;
+
 export function TextInput(props: ComponentProps<typeof RNTextInput>) {
-  return <RNTextInput {...props} style={withFont(props.style)} />;
+  return <RNTextInput {...props} style={[webRtl, withFont(props.style)]} />;
 }

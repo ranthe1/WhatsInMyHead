@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, TextInput } from '@/components/text';
 import { Card, Label } from '@/components/ui';
-import { Fonts, Spacing, moodInfo, useTheme } from '@/constants/theme';
+import { Fonts, Moods, Spacing, moodLabel, useTheme } from '@/constants/theme';
 import { formatShort, monthLabel, toKey, todayKey } from '@/lib/dates';
 import {
   formatAmount,
@@ -97,6 +97,14 @@ export default function JournalScreen() {
       return { t, count: mine.length, total };
     });
 
+  // How often each mood showed up this month, most frequent first.
+  const moodCounts = Moods.map((m) => ({
+    id: m.id,
+    n: entries.filter((e) => e.date.startsWith(monthPrefix) && e.moods.includes(m.id)).length,
+  }))
+    .filter((m) => m.n > 0)
+    .sort((a, b) => b.n - a.n);
+
   const header = (
     <View style={{ gap: Spacing.md, marginBottom: Spacing.md }}>
       <Text style={[styles.title, { color: c.text }]}>יומן</Text>
@@ -134,9 +142,9 @@ export default function JournalScreen() {
               {cells.map((key, i) => {
                 if (!key) return <View key={`e${i}`} style={styles.cell} />;
                 const d = days.get(key);
-                const mood = moodInfo(d?.entry?.mood);
+                const firstMood = d?.entry?.moods[0];
                 const future = key > today;
-                const bg = mood ? mood.color : d?.entry ? c.accentSoft : 'transparent';
+                const bg = d?.entry ? c.accentSoft : 'transparent';
                 return (
                   <Pressable
                     key={key}
@@ -152,22 +160,15 @@ export default function JournalScreen() {
                       <Text
                         style={[
                           styles.dayNum,
-                          {
-                            color: mood
-                              ? mood.onColor
-                              : future
-                                ? c.border
-                                : d?.entry
-                                  ? c.text
-                                  : c.textSecondary,
-                          },
+                          firstMood && styles.dayNumSmall,
+                          { color: future ? c.border : d?.entry ? c.text : c.textSecondary },
                         ]}>
                         {Number(key.slice(8))}
                       </Text>
-                      {!!d?.logs.length && (
-                        <View
-                          style={[styles.logDot, { backgroundColor: mood ? mood.onColor : c.secondary }]}
-                        />
+                      {firstMood ? (
+                        <Text style={styles.dayEmoji}>{firstMood}</Text>
+                      ) : (
+                        !!d?.logs.length && <View style={[styles.logDot, { backgroundColor: c.secondary }]} />
                       )}
                     </View>
                   </Pressable>
@@ -175,6 +176,23 @@ export default function JournalScreen() {
               })}
             </View>
           </Card>
+
+          {moodCounts.length > 0 && (
+            <Card>
+              <Label>מצב רוח החודש</Label>
+              <View style={styles.moodCounts}>
+                {moodCounts.map((m) => (
+                  <View
+                    key={m.id}
+                    style={[styles.moodCount, { backgroundColor: c.secondarySoft }]}
+                    accessibilityLabel={`${moodLabel(m.id)}: ${m.n}`}>
+                    <Text style={styles.moodCountEmoji}>{m.id}</Text>
+                    <Text style={[styles.moodCountN, { color: c.text }]}>×{m.n}</Text>
+                  </View>
+                ))}
+              </View>
+            </Card>
+          )}
 
           {stats.length > 0 && (
             <Card>
@@ -248,15 +266,15 @@ export default function JournalScreen() {
 function DayRow({ day, trackerById }: { day: Day; trackerById: Map<number, Tracker> }) {
   const c = useTheme();
   const e = day.entry;
-  const mood = moodInfo(e?.mood);
+  const moods = e?.moods ?? [];
   const body = e?.body.trim() ?? '';
   return (
     <Pressable onPress={() => router.push({ pathname: '/entry/[date]', params: { date: day.date } })}>
       <Card style={{ flexDirection: 'row', gap: Spacing.md }}>
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={[styles.rowDate, { color: c.text }]}>
-            {mood ? `${mood.emoji}  ` : ''}
             {formatShort(day.date)}
+            {moods.length ? `  ${moods.join('')}` : ''}
             {e?.place ? (
               <Text style={[styles.rowMeta, { color: c.textSecondary }]}>{`  ·  ${e.place}`}</Text>
             ) : null}
@@ -311,6 +329,19 @@ const styles = StyleSheet.create({
   cell: { width: `${100 / 7}%`, aspectRatio: 1, padding: 3 },
   dayDot: { flex: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   dayNum: { fontSize: 14, fontWeight: '500' },
+  dayNumSmall: { fontSize: 10, lineHeight: 12 },
+  dayEmoji: { fontSize: 17, lineHeight: 20 },
+  moodCounts: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  moodCount: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  moodCountEmoji: { fontSize: 18 },
+  moodCountN: { fontSize: 14, fontWeight: '600' },
   logDot: { position: 'absolute', bottom: 5, width: 4, height: 4, borderRadius: 2 },
   statRow: {
     flexDirection: 'row',

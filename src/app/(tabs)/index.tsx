@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TrackerList } from '@/components/trackers';
 import { Button, Card, Label, MoodPicker } from '@/components/ui';
-import { Fonts, Spacing, moodInfo, useTheme, type Mood } from '@/constants/theme';
+import { Fonts, Spacing, moodLabel, useTheme, type Mood } from '@/constants/theme';
 import { addDays, formatLong, formatTime, greeting, toKey, todayKey } from '@/lib/dates';
 import { getEntry, getWrittenDates, saveEntry, type Entry } from '@/lib/db';
 import { photoUri } from '@/lib/photos';
@@ -70,17 +70,17 @@ export default function TodayScreen() {
     }, [load]),
   );
 
-  const setMood = async (mood: Mood | null) => {
+  const setMoods = async (moods: Mood[]) => {
     const base = entry ?? {
       date: today,
       body: '',
-      mood: null,
+      moods: [],
       place: null,
       lat: null,
       lon: null,
       photos: [],
     };
-    const next = { ...base, mood };
+    const next = { ...base, moods };
     setEntry({ ...next, createdAt: entry?.createdAt ?? Date.now(), updatedAt: Date.now() });
     await saveEntry(db, next);
     refreshReminders();
@@ -127,8 +127,10 @@ export default function TodayScreen() {
 
       {/* Mood */}
       <Card>
-        <Label>{entry?.mood ? `היום היה ${moodInfo(entry.mood)?.label}` : 'איך היה היום?'}</Label>
-        <MoodPicker value={entry?.mood ?? null} onChange={setMood} />
+        <Label>
+          {entry?.moods.length ? `מצב רוח היום: ${entry.moods.map(moodLabel).join(', ')}` : 'מצב רוח היום'}
+        </Label>
+        <MoodPicker value={entry?.moods ?? []} onChange={setMoods} />
       </Card>
 
       {/* End-of-day journal */}

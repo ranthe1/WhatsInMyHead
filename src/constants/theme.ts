@@ -61,17 +61,42 @@ export const Fonts = {
 
 export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
-export type Mood = 1 | 2 | 3 | 4 | 5;
+/**
+ * Day moods are options, not a scale: pick any that fit (or none).
+ * The emoji itself is what gets stored.
+ */
+export const Moods = [
+  { id: '😁', label: 'שמח' },
+  { id: '🤓', label: 'מרוכז' },
+  { id: '😕', label: 'מבולבל' },
+  { id: '🤯', label: 'מוצף' },
+  { id: '🙄', label: 'נמאס לי' },
+  { id: '🫩', label: 'עייף' },
+  { id: '💩', label: 'יום חרא' },
+  { id: '😡', label: 'כועס' },
+] as const;
 
-/** Mood scale runs from dark earth (rough) to deep green (great). */
-export const Moods: { value: Mood; label: string; emoji: string; color: string; onColor: string }[] = [
-  { value: 1, label: 'קשה', emoji: '☁️', color: '#5E4A3D', onColor: Palette.beige },
-  { value: 2, label: 'ירוד', emoji: '🌧', color: '#8B7B68', onColor: Palette.espresso },
-  { value: 3, label: 'בסדר', emoji: '🌤', color: Palette.zuta, onColor: Palette.espresso },
-  { value: 4, label: 'טוב', emoji: '☀️', color: Palette.leaf, onColor: Palette.espresso },
-  { value: 5, label: 'מעולה', emoji: '🌈', color: Palette.moss, onColor: Palette.espresso },
-];
+export type Mood = (typeof Moods)[number]['id'];
 
-export function moodInfo(mood: number | null | undefined) {
-  return Moods.find((m) => m.value === mood) ?? null;
+const MOOD_IDS = new Set<string>(Moods.map((m) => m.id));
+
+/** Keeps only known moods, in the picker's order. */
+export function cleanMoods(v: unknown): Mood[] {
+  if (!Array.isArray(v)) return [];
+  return Moods.map((m) => m.id).filter((id) => v.includes(id));
+}
+
+export function isMood(v: unknown): v is Mood {
+  return typeof v === 'string' && MOOD_IDS.has(v);
+}
+
+export function moodLabel(id: Mood): string {
+  return Moods.find((m) => m.id === id)?.label ?? '';
+}
+
+/** The old 1–5 scale, mapped onto the new options (only used when upgrading saved data). */
+export function moodsFromLegacy(level: unknown): Mood[] {
+  if (level === 4 || level === 5) return ['😁'];
+  if (level === 1 || level === 2) return ['😕'];
+  return [];
 }

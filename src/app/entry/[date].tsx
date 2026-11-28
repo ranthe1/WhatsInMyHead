@@ -29,14 +29,14 @@ import { useSettings } from '@/lib/settings';
 
 type Draft = {
   body: string;
-  mood: Mood | null;
+  moods: Mood[];
   place: string | null;
   lat: number | null;
   lon: number | null;
   photos: string[];
 };
 
-const empty: Draft = { body: '', mood: null, place: null, lat: null, lon: null, photos: [] };
+const empty: Draft = { body: '', moods: [], place: null, lat: null, lon: null, photos: [] };
 
 export default function EntryScreen() {
   const c = useTheme();
@@ -62,7 +62,7 @@ export default function EntryScreen() {
       const e = await getEntry(db, date);
       existed.current = !!e;
       const d: Draft = e
-        ? { body: e.body, mood: e.mood, place: e.place, lat: e.lat, lon: e.lon, photos: e.photos }
+        ? { body: e.body, moods: e.moods, place: e.place, lat: e.lat, lon: e.lon, photos: e.photos }
         : { ...empty };
       latest.current = d;
       setDraft(d);
@@ -256,7 +256,7 @@ export default function EntryScreen() {
           <TrackerList date={date} />
         </Card>
 
-        <MoodPicker value={draft.mood} onChange={(mood) => change({ mood })} compact />
+        <MoodPicker value={draft.moods} onChange={(moods) => change({ moods })} compact />
 
         <TextInput
           value={draft.body}

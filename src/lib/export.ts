@@ -1,6 +1,6 @@
 import type { Db } from '@/lib/db';
 
-import { moodInfo } from '@/constants/theme';
+import { moodLabel } from '@/constants/theme';
 import { LOCALE, fromKey } from '@/lib/dates';
 import { getAllEntries, getAllLogs, getTrackers } from '@/lib/db';
 
@@ -48,7 +48,7 @@ export async function buildCsv(db: Db): Promise<string> {
     return [
       date,
       fromKey(date).toLocaleDateString(LOCALE, { weekday: 'long' }),
-      moodInfo(e?.mood)?.label ?? '',
+      (e?.moods ?? []).map((m) => `${m} ${moodLabel(m)}`).join(', '),
       ...cols.map((t) => {
         const v = dayLogs?.get(t.id);
         if (v == null) return '';

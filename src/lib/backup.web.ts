@@ -3,7 +3,7 @@
  * one JSON file, and restore from it. Browser storage can be wiped (e.g. by
  * clearing Safari data), so this is the safety net for the web version.
  */
-import { isSnapshot, type Db, type Snapshot } from '@/lib/db.web';
+import { isSnapshot, upgradeMoods, type Db, type Snapshot } from '@/lib/db.web';
 import { idbClear, idbPut } from '@/lib/idb';
 import { allPhotosAsDataUrls } from '@/lib/photos.web';
 
@@ -64,6 +64,7 @@ export async function pickAndRestoreBackup(): Promise<'restored' | 'cancelled' |
       await idbPut('photos', name, await dataUrlToBlob(dataUrl));
     }
   }
+  upgradeMoods(parsed.data); // backups made before moods became options
   await idbPut('kv', 'snapshot', parsed.data);
   window.location.reload();
   return 'restored';
