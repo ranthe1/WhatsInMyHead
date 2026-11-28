@@ -88,7 +88,7 @@ export function MoodPicker({
             <Text
               style={[
                 styles.moodEmoji,
-                compact && { fontSize: 22 },
+                compact && { fontSize: 20 },
                 !selected && value.length > 0 && styles.moodDim,
               ]}>
               {m.id}
@@ -129,9 +129,9 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: 16, fontWeight: '600' },
   moodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  moodGridCompact: { gap: 6 },
+  moodGridCompact: { gap: 4 },
   moodItem: {
-    width: '22.6%',
+    width: '30%',
     flexGrow: 1,
     alignItems: 'center',
     paddingVertical: 10,
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: 3,
   },
-  moodItemCompact: { width: '11%', paddingVertical: 8, borderRadius: 12 },
+  moodItemCompact: { width: '9.5%', paddingVertical: 7, borderRadius: 10 },
   moodEmoji: { fontSize: 26 },
   // Once something is picked, unpicked options fade back a little.
   moodDim: { opacity: 0.55 },

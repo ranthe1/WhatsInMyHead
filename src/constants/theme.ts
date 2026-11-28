@@ -66,14 +66,15 @@ export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
  * The emoji itself is what gets stored.
  */
 export const Moods = [
-  { id: '😁', label: 'שמח' },
-  { id: '🤓', label: 'מרוכז' },
-  { id: '😕', label: 'מבולבל' },
-  { id: '🤯', label: 'מוצף' },
-  { id: '🙄', label: 'נמאס לי' },
+  { id: '😁', label: 'יום טוב' },
+  { id: '🤓', label: 'ראש בוגר' },
+  { id: '😕', label: 'לא משהו' },
+  { id: '🤯', label: 'הזיה' },
+  { id: '🙄', label: 'שעמום' },
   { id: '🫩', label: 'עייף' },
-  { id: '💩', label: 'יום חרא' },
-  { id: '😡', label: 'כועס' },
+  { id: '💩', label: 'חרא' },
+  { id: '😡', label: 'מתסכל' },
+  { id: '👑', label: 'מצוין' },
 ] as const;
 
 export type Mood = (typeof Moods)[number]['id'];
