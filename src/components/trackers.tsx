@@ -44,7 +44,7 @@ export function TrackerList({ date, onChange }: { date: string; onChange?: (logs
   if (trackers.length === 0) {
     return (
       <Pressable onPress={() => router.push('/trackers')} hitSlop={6}>
-        <Text style={{ color: c.accent, fontSize: 15 }}>+ להוסיף משהו למעקב</Text>
+        <Text style={{ color: c.accent, fontSize: 15 }}>+ תוסיף משהו למעקב</Text>
       </Pressable>
     );
   }

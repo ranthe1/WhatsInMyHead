@@ -109,7 +109,7 @@ export default function EntryScreen() {
     if (source === 'camera') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) {
-        Alert.alert('נדרשת גישה למצלמה', 'יש לאפשר גישה למצלמה בהגדרות של האייפון.');
+        Alert.alert('נדרשת גישה למצלמה', 'תאפשר גישה למצלמה בהגדרות של האייפון.');
         return;
       }
       result = await ImagePicker.launchCameraAsync(opts);
@@ -225,11 +225,11 @@ export default function EntryScreen() {
             <View style={styles.metaRow}>
               <Pressable onPress={locate} hitSlop={6} disabled={locating}>
                 <Text style={[styles.meta, { color: c.accent }]}>
-                  {locating ? 'מחפשים מיקום…' : '📍 הוספת מקום'}
+                  {locating ? 'מחפש מיקום…' : '📍 הוספת מקום'}
                 </Text>
               </Pressable>
               <Pressable onPress={() => setEditingPlace(true)} hitSlop={6}>
-                <Text style={[styles.meta, { color: c.textFaint }]}>או להקליד</Text>
+                <Text style={[styles.meta, { color: c.textFaint }]}>או תקליד</Text>
               </Pressable>
             </View>
           )}

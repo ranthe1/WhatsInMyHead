@@ -13,7 +13,7 @@ A private daily life tracker with an end-of-day journal, for iPhone. The whole a
 - **End-of-day journal**: free writing that saves as you type, plus photos and place. The same page lets you fix the checkmarks for any past day.
 - **Journal tab**: a month calendar coloured by mood (a dot marks days with checkmarks), monthly stats per tracker (*Worked out 12 of 28 days*, *Spanish 6h 30m on 9 days*), every logged day, and search.
 - **Evening reminder**: one notification at a time you choose, skipped on days you've already journaled. Tapping it opens that day.
-- **Privacy**: everything stays on the phone (SQLite plus a photos folder). Settings → *Export as JSON* exports your trackers, logs and writing.
+- **Privacy**: everything stays on the phone (SQLite plus a photos folder). Settings exports everything as a CSV spreadsheet (one row per day, one column per tracker, plus mood, place and journal text) that opens in Excel, Numbers or Google Sheets.
 
 ## Hebrew & RTL
 

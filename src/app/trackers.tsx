@@ -75,7 +75,7 @@ export default function TrackersScreen() {
         <Card style={{ gap: 0, paddingVertical: Spacing.xs }}>
           {trackers.length === 0 && (
             <Text style={[styles.hint, { color: c.textSecondary, paddingVertical: Spacing.md }]}>
-              עוד אין כלום. אפשר להוסיף למטה.
+              עוד אין כלום. תוסיף משהו למטה.
             </Text>
           )}
           {trackers.map((t, i) => (
@@ -138,7 +138,7 @@ export default function TrackersScreen() {
           ))}
         </Card>
 
-        <Label style={{ marginTop: Spacing.lg }}>להוסיף משהו למעקב</Label>
+        <Label style={{ marginTop: Spacing.lg }}>הוספת מעקב</Label>
         <AddTrackerForm onAdded={load} />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -243,7 +243,7 @@ function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
       <Button title="הוספה" onPress={() => save()} disabled={!name.trim()} />
 
       <View style={{ gap: Spacing.sm }}>
-        <Text style={[styles.hint, { color: c.textSecondary }]}>או לבחור הצעה:</Text>
+        <Text style={[styles.hint, { color: c.textSecondary }]}>או תבחר הצעה:</Text>
         <View style={styles.chips}>
           {SUGGESTIONS.map((s) => (
             <Pressable

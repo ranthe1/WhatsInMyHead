@@ -86,7 +86,7 @@ export default function TodayScreen() {
   const enableReminder = async () => {
     const ok = await ensureNotificationPermission();
     if (!ok) {
-      Alert.alert('ההתראות כבויות', 'כדי לקבל תזכורות, יש לאפשר התראות בהגדרות של האייפון.');
+      Alert.alert('ההתראות כבויות', 'כדי לקבל תזכורות, תאפשר התראות בהגדרות של האייפון.');
       await update({ reminderAsked: true });
       return;
     }
@@ -108,7 +108,7 @@ export default function TodayScreen() {
       <View style={{ gap: 2 }}>
         <Text style={[styles.greeting, { color: c.text }]}>{greeting()}</Text>
         <Text style={[styles.date, { color: c.textSecondary }]}>{formatLong(today)}</Text>
-        {streak > 1 && <Text style={[styles.stat, { color: c.accent }]}>{streak} ימים ברצף של כתיבה</Text>}
+        {streak > 1 && <Text style={[styles.stat, { color: c.accent }]}>כתבת {streak} ימים ברצף</Text>}
       </View>
 
       {/* Check-in */}
@@ -143,14 +143,14 @@ export default function TodayScreen() {
                 ))}
               </View>
             )}
-            <Text style={[styles.edit, { color: c.accent }]}>להמשיך לכתוב ←</Text>
+            <Text style={[styles.edit, { color: c.accent }]}>תמשיך לכתוב ←</Text>
           </Card>
         </Pressable>
       ) : (
         <Card style={{ gap: Spacing.md }}>
           <Label>סוף היום</Label>
           <Text style={[styles.journalCall, { color: c.text }]}>כמה שורות על היום?</Text>
-          <Button title="לכתוב את העמוד של הערב" onPress={openToday} />
+          <Button title="תכתוב את העמוד של הערב" onPress={openToday} />
         </Card>
       )}
 
@@ -159,11 +159,11 @@ export default function TodayScreen() {
         <Card style={{ backgroundColor: c.secondarySoft, borderColor: c.secondarySoft }}>
           <Text style={[styles.cardTitle, { color: c.text }]}>תזכורת קטנה בערב?</Text>
           <Text style={[styles.body, { color: c.textSecondary }]}>
-            התראה אחת בערב כדי לסמן ולכתוב כמה שורות. בימים שכבר יש בהם עמוד היא לא תגיע.
+            התראה אחת בערב שתזכיר לך לסמן ולכתוב כמה שורות. בימים שכבר כתבת – היא לא תגיע.
           </Text>
           <View style={styles.row}>
             <Button
-              title={`להזכיר לי ב־${formatTime(settings.reminderHour, settings.reminderMinute)}`}
+              title={`תזכיר לי ב־${formatTime(settings.reminderHour, settings.reminderMinute)}`}
               style={{ flex: 1 }}
               onPress={enableReminder}
             />

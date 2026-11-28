@@ -236,7 +236,7 @@ export default function JournalScreen() {
       ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
       ListEmptyComponent={
         <Text style={[styles.empty, { color: c.textSecondary }]}>
-          {q ? 'לא נמצא כלום.' : 'עוד אין תיעוד החודש. אפשר ללחוץ על יום בלוח כדי למלא אותו.'}
+          {q ? 'לא נמצא כלום.' : 'עוד אין תיעוד החודש. תלחץ על יום בלוח כדי למלא אותו.'}
         </Text>
       }
       renderItem={({ item }) => <DayRow day={item} trackerById={trackerById} />}

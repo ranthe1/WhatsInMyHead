@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, Label } from '@/components/ui';
 import { Fonts, Spacing, useTheme } from '@/constants/theme';
 import { formatTime, todayKey } from '@/lib/dates';
-import { getAllEntries, getAllLogs, getTrackers } from '@/lib/db';
+import { buildCsv } from '@/lib/export';
 import { ensureNotificationPermission } from '@/lib/reminders';
 import { useSettings } from '@/lib/settings';
 
@@ -23,7 +23,7 @@ export default function SettingsScreen() {
 
   const toggleReminder = async (on: boolean) => {
     if (on && !(await ensureNotificationPermission())) {
-      Alert.alert('ההתראות כבויות', 'כדי לקבל תזכורות, יש לאפשר התראות בהגדרות של האייפון.');
+      Alert.alert('ההתראות כבויות', 'כדי לקבל תזכורות, תאפשר התראות בהגדרות של האייפון.');
       return;
     }
     await update({ reminderEnabled: on, reminderAsked: true });
@@ -33,18 +33,17 @@ export default function SettingsScreen() {
   timeValue.setHours(settings.reminderHour, settings.reminderMinute, 0, 0);
 
   const exportAll = async () => {
-    const data = {
-      exportedAt: new Date().toISOString(),
-      trackers: await getTrackers(db, true),
-      trackerLogs: await getAllLogs(db),
-      entries: await getAllEntries(db),
-    };
-    const file = new File(Paths.cache, `barosh-export-${todayKey()}.json`);
+    const csv = await buildCsv(db);
+    const file = new File(Paths.cache, `WhatsInMyHead-${todayKey()}.csv`);
     if (file.exists) file.delete();
     file.create();
-    file.write(JSON.stringify(data, null, 2));
+    file.write(csv);
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'ייצוא נתונים' });
+      await Sharing.shareAsync(file.uri, {
+        mimeType: 'text/csv',
+        UTI: 'public.comma-separated-values-text',
+        dialogTitle: 'ייצוא',
+      });
     }
   };
 
@@ -68,7 +67,7 @@ export default function SettingsScreen() {
       <Label style={styles.section}>תזכורת ערב</Label>
       <Card>
         <View style={styles.row}>
-          <Text style={[styles.rowText, { color: c.text }]}>להזכיר לי לסכם את היום</Text>
+          <Text style={[styles.rowText, { color: c.text }]}>תזכיר לי לסכם את היום</Text>
           <Switch
             value={settings.reminderEnabled}
             onValueChange={toggleReminder}
@@ -110,16 +109,17 @@ export default function SettingsScreen() {
             )}
           </View>
         )}
-        <Text style={[styles.hint, { color: c.textSecondary }]}>לא תגיע בימים שכבר יש בהם עמוד.</Text>
+        <Text style={[styles.hint, { color: c.textSecondary }]}>לא תגיע בימים שכבר כתבת בהם.</Text>
       </Card>
 
       <Label style={styles.section}>המידע שלי</Label>
       <Card>
         <Text style={[styles.hint, { color: c.textSecondary, fontSize: 14, lineHeight: 20 }]}>
-          הכול נשמר רק בטלפון הזה, בלי חשבון ובלי ענן, ונכלל בגיבוי הרגיל של האייפון. אפשר לייצא עותק של
-          המעקבים והכתיבה בכל רגע (התמונות נשארות בטלפון).
+          הכול נשמר רק בטלפון הזה, בלי חשבון ובלי ענן, ונכלל בגיבוי הרגיל של האייפון. אתה יכול לייצא את הכול
+          לטבלה שנפתחת באקסל, Numbers או Google Sheets: שורה לכל יום, עמודה לכל מעקב, והכתיבה שלך (התמונות
+          נשארות בטלפון).
         </Text>
-        <Button title="ייצוא כקובץ JSON" variant="secondary" onPress={exportAll} />
+        <Button title="ייצוא לטבלה (אקסל)" variant="secondary" onPress={exportAll} />
       </Card>
     </ScrollView>
   );
