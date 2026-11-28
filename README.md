@@ -1,56 +1,47 @@
-# Welcome to your Expo app 👋
+# Daybook
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A small, private journal for iPhone. One page per day, a prompt to get you started, and a gentle reminder each evening.
 
-## Get started
+## What it does
 
-1. Install dependencies
+- **Today**: the day's prompt (tap *Another* to swap it), a one-tap mood, a preview of today's page, and an "on this day" memory from a year, a month or a week ago.
+- **Writing page**: free writing that saves as you type, plus mood, photos (library or camera) and place (GPS turned into "City, Country", or typed by hand).
+- **Journal**: a month calendar coloured by mood, the list of that month's pages, and search across everything.
+- **Reminders**: one local notification a day at the time you choose. Each reminder shows *that day's* prompt and is skipped on days you've already written. Tapping it opens the day's page.
+- **Prompts**: about 185 hand-written prompts in 9 themes, each of which you can switch off in Settings.
+- **Privacy**: everything is stored on the phone (SQLite plus a photos folder). There is no account or server. Settings → *Export as JSON* gives you a copy of your writing.
 
+## Run it on your iPhone (quickest)
+
+1. Install **Expo Go** from the App Store.
+2. On a computer with Node 20+:
    ```bash
    npm install
-   ```
-
-2. Start the app
-
-   ```bash
    npx expo start
    ```
+3. Scan the QR code with the iPhone camera. The phone and computer need to be on the same Wi-Fi; otherwise use `npx expo start --tunnel`.
 
-In the output, you'll find options to open the app in a
+Expo Go is fine for trying the app, but the journal lives inside Expo Go's sandbox while you're using it that way.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Install it as a real app
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+To get Daybook on your home screen with its own icon and storage, build it with EAS:
 
 ```bash
-npm run reset-project
+npx eas-cli@latest build --profile preview --platform ios
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+This requires an Apple Developer account. Alternatively, with a Mac and Xcode, plug in the phone and run `npx expo run:ios --device`.
 
-### Other setup steps
+## Code map
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Path | What |
+| --- | --- |
+| `src/app/(tabs)/index.tsx` | Today screen |
+| `src/app/(tabs)/journal.tsx` | Calendar, list and search |
+| `src/app/(tabs)/settings.tsx` | Reminder time, prompt themes, export |
+| `src/app/entry/[date].tsx` | The writing page |
+| `src/data/prompts.ts` | All prompts and the daily-pick logic, so add your own here |
+| `src/lib/reminders.ts` | Schedules one notification per day, 60 days ahead |
+| `src/lib/db.ts` | SQLite schema and queries |
+| `src/lib/photos.ts` | Copies photos into app storage |
