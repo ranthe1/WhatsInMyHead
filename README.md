@@ -62,5 +62,6 @@ The same code still builds as a native iOS app (SQLite, reminders, GPS). You can
 | `src/lib/db.ts` / `db.web.ts` | Storage: SQLite (native) and IndexedDB (web), same API |
 | `src/lib/backup.web.ts` | Full backup and restore (web) |
 | `scripts/build-web.js` | Web build: PWA tags, manifest, offline service worker |
+| `scripts/make-icons.py` | App icons from `assets/icon-artwork.jpg` (the oil-pastel portrait) |
 | `src/lib/reminders.ts` | Evening notifications |
 | `src/constants/theme.ts` | Colours and mood scale |
