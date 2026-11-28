@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 
-import { useTheme } from '@/constants/theme';
+import { Fonts, useTheme } from '@/constants/theme';
 
 /** Web: a regular bottom tab bar (the native tabs render as top pills on the web). */
 export default function TabsLayout() {
@@ -20,7 +20,7 @@ export default function TabsLayout() {
           paddingBottom: 'env(safe-area-inset-bottom)' as unknown as number,
         },
         tabBarItemStyle: { paddingVertical: 2 },
-        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, fontWeight: '600', flexShrink: 0 },
+        tabBarLabelStyle: { fontSize: 12, lineHeight: 16, fontFamily: Fonts.bodyBold, flexShrink: 0 },
         sceneStyle: { backgroundColor: c.background },
       }}>
       <Tabs.Screen

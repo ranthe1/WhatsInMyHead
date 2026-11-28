@@ -2,9 +2,10 @@ import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useDb } from '@/lib/db-provider';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '@/components/text';
 import { Card, Label } from '@/components/ui';
 import { Fonts, Spacing, moodInfo, useTheme } from '@/constants/theme';
 import { formatShort, monthLabel, toKey, todayKey } from '@/lib/dates';
@@ -289,7 +290,7 @@ function DayRow({ day, trackerById }: { day: Day; trackerById: Map<number, Track
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 32, fontFamily: Fonts.serif, fontWeight: '600' },
+  title: { fontSize: 36, fontFamily: Fonts.title },
   search: {
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
   empty: { textAlign: 'center', fontSize: 15, marginTop: Spacing.lg, lineHeight: 22 },
   rowDate: { fontSize: 16, fontWeight: '600' },
   rowMeta: { fontSize: 14, fontWeight: '400' },
-  rowBody: { fontSize: 16, lineHeight: 23, fontFamily: Fonts.serif },
+  rowBody: { fontSize: 16, lineHeight: 24 },
   rowThumb: { width: 72, height: 72, borderRadius: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },

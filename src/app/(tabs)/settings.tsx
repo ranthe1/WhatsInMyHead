@@ -1,9 +1,10 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/text';
 import { Button, Card, Label } from '@/components/ui';
 import { Fonts, Spacing, useTheme } from '@/constants/theme';
 import { formatTime, todayKey } from '@/lib/dates';
@@ -158,7 +159,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: Spacing.md, gap: Spacing.sm },
-  title: { fontSize: 32, fontFamily: Fonts.serif, fontWeight: '600', marginBottom: Spacing.md },
+  title: { fontSize: 36, fontFamily: Fonts.title, marginBottom: Spacing.md },
   section: { marginTop: Spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 },
   rowText: { fontSize: 16 },

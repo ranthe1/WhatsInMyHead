@@ -2,8 +2,9 @@ import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useDb } from '@/lib/db-provider';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, Platform } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, Platform } from 'react-native';
 
+import { Text } from '@/components/text';
 import { Alert } from '@/lib/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -195,14 +196,14 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: Spacing.md, gap: Spacing.md },
-  greeting: { fontSize: 32, fontFamily: Fonts.serif, fontWeight: '600' },
+  greeting: { fontSize: 36, fontFamily: Fonts.title },
   date: { fontSize: 16 },
   stat: { fontSize: 14, fontWeight: '600', marginTop: Spacing.xs },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   edit: { fontSize: 15, fontWeight: '600' },
   row: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' },
-  journalCall: { fontSize: 22, lineHeight: 30, fontFamily: Fonts.serif },
-  preview: { fontSize: 17, lineHeight: 25, fontFamily: Fonts.serif },
+  journalCall: { fontSize: 24, lineHeight: 32, fontFamily: Fonts.title },
+  preview: { fontSize: 17, lineHeight: 26 },
   thumb: { width: 64, height: 64, borderRadius: 10 },
   cardTitle: { fontSize: 18, fontWeight: '600' },
   body: { fontSize: 15, lineHeight: 21 },

@@ -1,16 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type TextStyle,
-  type ViewStyle,
-} from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
-import { Fonts, Moods, Spacing, useTheme, type Mood } from '@/constants/theme';
+import { Text } from '@/components/text';
+import { Moods, Spacing, useTheme, type Mood } from '@/constants/theme';
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
@@ -114,7 +107,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    fontFamily: Fonts.sans,
   },
   button: {
     borderRadius: 14,

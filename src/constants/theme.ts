@@ -1,4 +1,4 @@
-import { Platform, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
 
 /**
  * "Relaxing, dark": espresso browns, light leaf green, beige text, and the
@@ -47,10 +47,16 @@ export function useTheme(): ThemeColors {
   return Colors[scheme === 'dark' ? 'dark' : 'light'];
 }
 
+/**
+ * Fonts (loaded in src/app/_layout.tsx, files in assets/fonts):
+ *  - title: Drugulin CLM Bold (Culmus project, GPL-2) — headings
+ *  - body / bodyBold: Miriam Libre (OFL) — everything else
+ * The Text wrapper in src/components/text.tsx applies body fonts automatically.
+ */
 export const Fonts = {
-  // Georgia has no Hebrew glyphs; the iOS system font has a good Hebrew face.
-  serif: Platform.select({ ios: 'System', default: 'sans-serif' }),
-  sans: Platform.select({ ios: 'System', default: 'sans-serif' }),
+  title: 'DrugulinCLM-Bold',
+  body: 'MiriamLibre-Regular',
+  bodyBold: 'MiriamLibre-Bold',
 };
 
 export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;

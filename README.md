@@ -23,6 +23,8 @@ A private daily life tracker with an end-of-day journal, for iPhone. The whole a
 
 Palette ("relaxing, dark", always dark): espresso browns `#1E1712` / `#2A211A`, beige text `#E8DCC6`, leaf green `#A3C293` for actions, and the silvery grey-green of זוטא לבנה `#A9B3A2` for secondary buttons.
 
+Fonts: **Drugulin CLM Bold** (Culmus, GPL-2) for titles and **Miriam Libre** (OFL) for everything else. See `assets/fonts/README.md`.
+
 ## The web app (main way to use it)
 
 The app runs in Safari and installs to the iPhone home screen. It's free, with no App Store and no computer needed after setup.

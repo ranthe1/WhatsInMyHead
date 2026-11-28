@@ -10,12 +10,11 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   Platform,
 } from 'react-native';
 
+import { Text, TextInput } from '@/components/text';
 import { Alert } from '@/lib/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -328,12 +327,12 @@ export default function EntryScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: Spacing.md, gap: Spacing.md },
-  date: { fontSize: 26, fontFamily: Fonts.serif, fontWeight: '600' },
+  date: { fontSize: 28, fontFamily: Fonts.title },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   metaRow: { flexDirection: 'row', gap: Spacing.md, alignItems: 'center' },
   meta: { fontSize: 15 },
   placeInput: { flex: 1, fontSize: 16, borderBottomWidth: 1, paddingVertical: 4 },
-  body: { fontSize: 19, lineHeight: 29, fontFamily: Fonts.serif, minHeight: 200, padding: 0 },
+  body: { fontSize: 19, lineHeight: 30, minHeight: 200, padding: 0 },
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   photo: { width: 104, height: 104, borderRadius: 12 },
   footer: {

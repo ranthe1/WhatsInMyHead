@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { DarkTheme, Stack, ThemeProvider, router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { DevSettings, I18nManager, Platform, Pressable, useColorScheme } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { isValidKey } from '@/lib/dates';
 import { DbProvider } from '@/lib/db-provider';
 import { SettingsProvider } from '@/lib/settings';
@@ -59,7 +60,7 @@ function AppStack() {
           headerShadowVisible: false,
           headerStyle: { backgroundColor: c.background },
           headerTintColor: c.link,
-          headerTitleStyle: { color: c.text },
+          headerTitleStyle: { color: c.text, fontFamily: Fonts.title },
           contentStyle: { backgroundColor: c.background },
           // Web: the stock back arrow doesn't know the page is RTL, so draw our own pointing right.
           ...(Platform.OS === 'web' && {
@@ -84,7 +85,14 @@ function AppStack() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    [Fonts.title]: require('@/assets/fonts/DrugulinCLM-Bold.ttf'),
+    [Fonts.body]: require('@/assets/fonts/MiriamLibre_400Regular.ttf'),
+    [Fonts.bodyBold]: require('@/assets/fonts/MiriamLibre_700Bold.ttf'),
+  });
   const scheme = useColorScheme();
+  // Wait for the fonts (a few ms; cached offline on the web) so text never jumps.
+  if (!fontsLoaded && !fontError) return null;
   const base = DarkTheme; // the app is always dark
   const c = Colors[scheme === 'dark' ? 'dark' : 'light'];
   return (

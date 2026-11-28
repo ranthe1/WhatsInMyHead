@@ -2,8 +2,9 @@ import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useDb } from '@/lib/db-provider';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Text, TextInput } from '@/components/text';
 import { Spacing, useTheme } from '@/constants/theme';
 import { getLogs, getTrackers, setLog, type DayLogs, type Tracker } from '@/lib/db';
 

@@ -1,11 +1,11 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { useTheme } from '@/constants/theme';
+import { Fonts, useTheme } from '@/constants/theme';
 
 export default function TabsLayout() {
   const c = useTheme();
   return (
-    <NativeTabs tintColor={c.barActive} backgroundColor={c.bar}>
+    <NativeTabs tintColor={c.barActive} backgroundColor={c.bar} labelStyle={{ fontFamily: Fonts.bodyBold }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>היום</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'sun.max', selected: 'sun.max.fill' }} md="wb_sunny" />

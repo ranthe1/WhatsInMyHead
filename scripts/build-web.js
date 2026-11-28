@@ -125,6 +125,8 @@ const head = `
     <style>
       html, body { background: ${LIGHT_BG}; }
       @media (prefers-color-scheme: dark) { html, body { background: ${DARK_BG}; } }
+      /* the writing area is the focus already; no browser outline box */
+      input:focus, textarea:focus { outline: none; }
       /* no grey flash when tapping on iOS */
       * { -webkit-tap-highlight-color: transparent; }
     </style>
