@@ -13,10 +13,10 @@ import type { Settings } from '@/lib/settings';
 const DAYS_AHEAD = 60;
 
 const messages: [string, string][] = [
-  ['End of day check-in', 'Tick off today and write a few lines.'],
-  ['How did today go?', 'Two minutes: your checkmarks and a short note.'],
-  ['Before the day slips away…', 'Log what you did and how it felt.'],
-  ['Time to close the day', 'What happened today? Kuntz is listening.'],
+  ['סיכום היום', 'לסמן את היום ולכתוב כמה שורות.'],
+  ['איך היה היום?', 'שתי דקות: הסימונים וכמה מילים.'],
+  ['לפני שהיום נגמר…', 'מה קרה היום ואיך זה הרגיש?'],
+  ['זמן לסגור את היום', 'מה יש לי בראש? לכתוב את זה כאן.'],
 ];
 
 export async function ensureNotificationPermission(): Promise<boolean> {

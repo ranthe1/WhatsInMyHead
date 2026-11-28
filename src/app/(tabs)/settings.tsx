@@ -23,7 +23,7 @@ export default function SettingsScreen() {
 
   const toggleReminder = async (on: boolean) => {
     if (on && !(await ensureNotificationPermission())) {
-      Alert.alert('Notifications are off', 'Allow notifications for Kuntz in iOS Settings to get reminders.');
+      Alert.alert('ההתראות כבויות', 'כדי לקבל תזכורות, יש לאפשר התראות בהגדרות של האייפון.');
       return;
     }
     await update({ reminderEnabled: on, reminderAsked: true });
@@ -39,12 +39,12 @@ export default function SettingsScreen() {
       trackerLogs: await getAllLogs(db),
       entries: await getAllEntries(db),
     };
-    const file = new File(Paths.cache, `kuntz-export-${todayKey()}.json`);
+    const file = new File(Paths.cache, `barosh-export-${todayKey()}.json`);
     if (file.exists) file.delete();
     file.create();
     file.write(JSON.stringify(data, null, 2));
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Export Kuntz data' });
+      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'ייצוא נתונים' });
     }
   };
 
@@ -55,20 +55,20 @@ export default function SettingsScreen() {
         styles.container,
         { paddingTop: insets.top + Spacing.lg, paddingBottom: insets.bottom + 100 },
       ]}>
-      <Text style={[styles.title, { color: c.text }]}>Settings</Text>
+      <Text style={[styles.title, { color: c.text }]}>הגדרות</Text>
 
-      <Label>What you track</Label>
+      <Label>מעקב</Label>
       <Pressable onPress={() => router.push('/trackers')}>
         <Card style={[styles.row, { flexDirection: 'row' }]}>
-          <Text style={[styles.rowText, { color: c.text }]}>Edit trackers</Text>
-          <Text style={[styles.rowText, { color: c.accent }]}>›</Text>
+          <Text style={[styles.rowText, { color: c.text }]}>עריכת המעקבים</Text>
+          <Text style={[styles.rowText, { color: c.accent }]}>‹</Text>
         </Card>
       </Pressable>
 
-      <Label style={styles.section}>Evening reminder</Label>
+      <Label style={styles.section}>תזכורת ערב</Label>
       <Card>
         <View style={styles.row}>
-          <Text style={[styles.rowText, { color: c.text }]}>Remind me to check in</Text>
+          <Text style={[styles.rowText, { color: c.text }]}>להזכיר לי לסכם את היום</Text>
           <Switch
             value={settings.reminderEnabled}
             onValueChange={toggleReminder}
@@ -77,7 +77,7 @@ export default function SettingsScreen() {
         </View>
         {settings.reminderEnabled && (
           <View style={styles.row}>
-            <Text style={[styles.rowText, { color: c.text }]}>Time</Text>
+            <Text style={[styles.rowText, { color: c.text }]}>שעה</Text>
             {Platform.OS === 'ios' ? (
               <DateTimePicker
                 mode="time"
@@ -110,16 +110,16 @@ export default function SettingsScreen() {
             )}
           </View>
         )}
-        <Text style={[styles.hint, { color: c.textSecondary }]}>Skipped on days you’ve already written.</Text>
+        <Text style={[styles.hint, { color: c.textSecondary }]}>לא תגיע בימים שכבר יש בהם עמוד.</Text>
       </Card>
 
-      <Label style={styles.section}>Your data</Label>
+      <Label style={styles.section}>המידע שלי</Label>
       <Card>
         <Text style={[styles.hint, { color: c.textSecondary, fontSize: 14, lineHeight: 20 }]}>
-          Everything lives only on this phone — no account, no cloud. It’s included in your regular iPhone
-          backup. Export a copy of your trackers and writing anytime (photos stay on the phone).
+          הכול נשמר רק בטלפון הזה, בלי חשבון ובלי ענן, ונכלל בגיבוי הרגיל של האייפון. אפשר לייצא עותק של
+          המעקבים והכתיבה בכל רגע (התמונות נשארות בטלפון).
         </Text>
-        <Button title="Export as JSON" variant="secondary" onPress={exportAll} />
+        <Button title="ייצוא כקובץ JSON" variant="secondary" onPress={exportAll} />
       </Card>
     </ScrollView>
   );

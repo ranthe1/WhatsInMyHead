@@ -127,10 +127,19 @@ export async function migrate(db: SQLiteDatabase) {
         PRIMARY KEY (date, tracker_id)
       );
       INSERT INTO trackers (name, icon, kind, unit, step, position, created_at)
-        VALUES ('Worked out', '🏃', 'check', NULL, 1, 0, ${now});
+        VALUES ('התאמנתי', '🏃', 'check', NULL, 1, 0, ${now});
       INSERT INTO trackers (name, icon, kind, unit, step, position, created_at)
-        VALUES ('Spanish', '🇪🇸', 'number', 'min', 15, 1, ${now});
+        VALUES ('ספרדית', '🇪🇸', 'number', 'דק׳', 15, 1, ${now});
       PRAGMA user_version = 2;
+    `);
+  }
+  if (user_version < 3) {
+    // The app went Hebrew: rename the original English starter trackers.
+    await db.execAsync(`
+      UPDATE trackers SET name = 'התאמנתי' WHERE name = 'Worked out';
+      UPDATE trackers SET name = 'ספרדית' WHERE name = 'Spanish';
+      UPDATE trackers SET unit = 'דק׳' WHERE unit = 'min';
+      PRAGMA user_version = 3;
     `);
   }
 }
@@ -268,14 +277,16 @@ export async function setLog(db: SQLiteDatabase, date: string, trackerId: number
   }
 }
 
-/** "90 min" → "1h 30m"; other units as-is. */
+const MINUTE_UNITS = ['דק׳', "דק'", 'דק', 'דקות', 'min'];
+
+/** 90 minutes → "1 ש׳ 30 דק׳"; other units as-is. */
 export function formatAmount(value: number, unit: string | null): string {
   const n = Math.round(value * 100) / 100;
-  if (unit === 'min') {
-    if (n < 60) return `${n} min`;
+  if (unit && MINUTE_UNITS.includes(unit.trim())) {
+    if (n < 60) return `${n} דק׳`;
     const h = Math.floor(n / 60);
     const m = Math.round(n % 60);
-    return m ? `${h}h ${m}m` : `${h}h`;
+    return m ? `${h} ש׳ ${m} דק׳` : `${h} ש׳`;
   }
   return unit ? `${n} ${unit}` : String(n);
 }

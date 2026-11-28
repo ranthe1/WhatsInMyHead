@@ -1,5 +1,7 @@
 /** Dates are stored as local-time "YYYY-MM-DD" keys — one journal page per day. */
 
+export const LOCALE = 'he-IL';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function toKey(d: Date): string {
@@ -26,7 +28,7 @@ export function isValidKey(key: unknown): key is string {
 }
 
 export function formatLong(key: string): string {
-  return fromKey(key).toLocaleDateString(undefined, {
+  return fromKey(key).toLocaleDateString(LOCALE, {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -35,23 +37,24 @@ export function formatLong(key: string): string {
 }
 
 export function formatShort(key: string): string {
-  return fromKey(key).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  return fromKey(key).toLocaleDateString(LOCALE, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 export function monthLabel(year: number, month: number): string {
-  return new Date(year, month, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  return new Date(year, month, 1).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
 }
 
 export function greeting(now = new Date()): string {
   const h = now.getHours();
-  if (h < 5) return 'Still up?';
-  if (h < 12) return 'Good morning';
-  if (h < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (h < 5) return 'לילה טוב';
+  if (h < 12) return 'בוקר טוב';
+  if (h < 17) return 'צהריים טובים';
+  if (h < 22) return 'ערב טוב';
+  return 'לילה טוב';
 }
 
 export function formatTime(hour: number, minute: number): string {
   const d = new Date();
   d.setHours(hour, minute, 0, 0);
-  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit' });
 }

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kuntz",
+    "name": "מה שיש לי בראש",
     "slug": "kuntz",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,7 +10,13 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.kuntz.app",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "he",
+        "CFBundleLocalizations": [
+          "he"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -57,6 +63,13 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Kuntz can tag an entry with the city you wrote it in."
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "forcesRTL": true
         }
       ]
     ],

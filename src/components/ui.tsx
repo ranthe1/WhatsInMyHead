@@ -76,7 +76,7 @@ export function MoodPicker({
           <Pressable
             key={m.value}
             accessibilityRole="button"
-            accessibilityLabel={`Mood: ${m.label}`}
+            accessibilityLabel={`מצב רוח: ${m.label}`}
             accessibilityState={{ selected }}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});

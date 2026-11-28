@@ -19,7 +19,7 @@ import {
 } from '@/lib/db';
 import { photoUri } from '@/lib/photos';
 
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const WEEKDAYS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
 
 type Day = { date: string; entry: Entry | null; logs: LogRow[] };
 
@@ -98,11 +98,11 @@ export default function JournalScreen() {
 
   const header = (
     <View style={{ gap: Spacing.md, marginBottom: Spacing.md }}>
-      <Text style={[styles.title, { color: c.text }]}>Journal</Text>
+      <Text style={[styles.title, { color: c.text }]}>יומן</Text>
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Search your pages"
+        placeholder="חיפוש ביומן"
         placeholderTextColor={c.textFaint}
         clearButtonMode="while-editing"
         style={[styles.search, { backgroundColor: c.card, borderColor: c.border, color: c.text }]}
@@ -112,16 +112,16 @@ export default function JournalScreen() {
         <>
           <Card>
             <View style={styles.monthHeader}>
-              <Pressable onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="Previous month">
-                <Text style={[styles.arrow, { color: c.accent }]}>‹</Text>
+              <Pressable onPress={() => shiftMonth(-1)} hitSlop={12} accessibilityLabel="החודש הקודם">
+                <Text style={[styles.arrow, { color: c.accent }]}>›</Text>
               </Pressable>
               <Text style={[styles.monthLabel, { color: c.text }]}>{monthLabel(year, month)}</Text>
               <Pressable
                 onPress={() => shiftMonth(1)}
                 hitSlop={12}
                 disabled={isCurrentMonth}
-                accessibilityLabel="Next month">
-                <Text style={[styles.arrow, { color: isCurrentMonth ? c.border : c.accent }]}>›</Text>
+                accessibilityLabel="החודש הבא">
+                <Text style={[styles.arrow, { color: isCurrentMonth ? c.border : c.accent }]}>‹</Text>
               </Pressable>
             </View>
             <View style={styles.grid}>
@@ -177,7 +177,7 @@ export default function JournalScreen() {
 
           {stats.length > 0 && (
             <Card>
-              <Label>This month</Label>
+              <Label>החודש</Label>
               {stats.map(({ t, count, total }) => (
                 <View key={t.id} style={styles.statRow}>
                   <Text style={[styles.statName, { color: c.text }]} numberOfLines={1}>
@@ -186,7 +186,7 @@ export default function JournalScreen() {
                   </Text>
                   <View style={styles.statRight}>
                     <Text style={[styles.statValue, { color: c.text }]}>
-                      {t.kind === 'check' ? `${count} of ${daysSoFar} days` : formatAmount(total, t.unit)}
+                      {t.kind === 'check' ? `${count} מתוך ${daysSoFar} ימים` : formatAmount(total, t.unit)}
                     </Text>
                     {t.kind === 'check' ? (
                       <View style={[styles.bar, { backgroundColor: c.background }]}>
@@ -202,7 +202,7 @@ export default function JournalScreen() {
                       </View>
                     ) : (
                       <Text style={[styles.statSub, { color: c.textSecondary }]}>
-                        on {count} {count === 1 ? 'day' : 'days'}
+                        {count === 1 ? 'ביום אחד' : `ב־${count} ימים`}
                       </Text>
                     )}
                   </View>
@@ -215,8 +215,8 @@ export default function JournalScreen() {
 
       <Label>
         {q
-          ? `${list.length} ${list.length === 1 ? 'match' : 'matches'}`
-          : `${list.length} ${list.length === 1 ? 'day' : 'days'} logged this month`}
+          ? `${list.length === 1 ? 'תוצאה אחת' : `${list.length} תוצאות`}`
+          : `תיעוד החודש: ${list.length === 1 ? 'יום אחד' : `${list.length} ימים`}`}
       </Label>
     </View>
   );
@@ -236,7 +236,7 @@ export default function JournalScreen() {
       ItemSeparatorComponent={() => <View style={{ height: Spacing.sm }} />}
       ListEmptyComponent={
         <Text style={[styles.empty, { color: c.textSecondary }]}>
-          {q ? 'Nothing found.' : 'Nothing logged this month yet. Tap a day above to fill it in.'}
+          {q ? 'לא נמצא כלום.' : 'עוד אין תיעוד החודש. אפשר ללחוץ על יום בלוח כדי למלא אותו.'}
         </Text>
       }
       renderItem={({ item }) => <DayRow day={item} trackerById={trackerById} />}

@@ -46,9 +46,9 @@ export default function TodayScreen() {
     const monthAgo = new Date();
     monthAgo.setMonth(monthAgo.getMonth() - 1);
     const candidates: [string, string][] = [
-      ['One year ago today', `${Number(key.slice(0, 4)) - 1}${key.slice(4)}`],
-      ['One month ago', toKey(monthAgo)],
-      ['One week ago', addDays(key, -7)],
+      ['היום לפני שנה', `${Number(key.slice(0, 4)) - 1}${key.slice(4)}`],
+      ['לפני חודש', toKey(monthAgo)],
+      ['לפני שבוע', addDays(key, -7)],
     ];
     let found: { label: string; entry: Entry } | null = null;
     for (const [label, date] of candidates) {
@@ -86,10 +86,7 @@ export default function TodayScreen() {
   const enableReminder = async () => {
     const ok = await ensureNotificationPermission();
     if (!ok) {
-      Alert.alert(
-        'Notifications are off',
-        'To get reminders, allow notifications for Kuntz in iOS Settings.',
-      );
+      Alert.alert('ההתראות כבויות', 'כדי לקבל תזכורות, יש לאפשר התראות בהגדרות של האייפון.');
       await update({ reminderAsked: true });
       return;
     }
@@ -111,17 +108,15 @@ export default function TodayScreen() {
       <View style={{ gap: 2 }}>
         <Text style={[styles.greeting, { color: c.text }]}>{greeting()}</Text>
         <Text style={[styles.date, { color: c.textSecondary }]}>{formatLong(today)}</Text>
-        {streak > 1 && (
-          <Text style={[styles.stat, { color: c.accent }]}>{streak} days journaled in a row</Text>
-        )}
+        {streak > 1 && <Text style={[styles.stat, { color: c.accent }]}>{streak} ימים ברצף של כתיבה</Text>}
       </View>
 
       {/* Check-in */}
       <Card>
         <View style={styles.labelRow}>
-          <Label>Today</Label>
+          <Label>היום</Label>
           <Pressable onPress={() => router.push('/trackers')} hitSlop={8}>
-            <Text style={[styles.edit, { color: c.accent }]}>Edit</Text>
+            <Text style={[styles.edit, { color: c.accent }]}>עריכה</Text>
           </Pressable>
         </View>
         <TrackerList date={today} />
@@ -129,9 +124,7 @@ export default function TodayScreen() {
 
       {/* Mood */}
       <Card>
-        <Label>
-          {entry?.mood ? `Today felt ${moodInfo(entry.mood)?.label.toLowerCase()}` : 'How did today feel?'}
-        </Label>
+        <Label>{entry?.mood ? `היום היה ${moodInfo(entry.mood)?.label}` : 'איך היה היום?'}</Label>
         <MoodPicker value={entry?.mood ?? null} onChange={setMood} />
       </Card>
 
@@ -139,7 +132,7 @@ export default function TodayScreen() {
       {body ? (
         <Pressable onPress={openToday}>
           <Card>
-            <Label>Tonight’s page{entry?.place ? ` · ${entry.place}` : ''}</Label>
+            <Label>העמוד של הערב{entry?.place ? ` · ${entry.place}` : ''}</Label>
             <Text numberOfLines={5} style={[styles.preview, { color: c.text }]}>
               {body}
             </Text>
@@ -150,32 +143,31 @@ export default function TodayScreen() {
                 ))}
               </View>
             )}
-            <Text style={[styles.edit, { color: c.accent }]}>Keep writing →</Text>
+            <Text style={[styles.edit, { color: c.accent }]}>להמשיך לכתוב ←</Text>
           </Card>
         </Pressable>
       ) : (
         <Card style={{ gap: Spacing.md }}>
-          <Label>End of day</Label>
-          <Text style={[styles.journalCall, { color: c.text }]}>A few lines about today?</Text>
-          <Button title="Write tonight’s page" onPress={openToday} />
+          <Label>סוף היום</Label>
+          <Text style={[styles.journalCall, { color: c.text }]}>כמה שורות על היום?</Text>
+          <Button title="לכתוב את העמוד של הערב" onPress={openToday} />
         </Card>
       )}
 
       {/* Reminder onboarding */}
       {!settings.reminderEnabled && !settings.reminderAsked && (
         <Card style={{ backgroundColor: c.secondarySoft, borderColor: c.secondarySoft }}>
-          <Text style={[styles.cardTitle, { color: c.text }]}>Want an evening nudge?</Text>
+          <Text style={[styles.cardTitle, { color: c.text }]}>תזכורת קטנה בערב?</Text>
           <Text style={[styles.body, { color: c.textSecondary }]}>
-            One notification a day to tick things off and write a few lines. None on days you’ve already
-            written.
+            התראה אחת בערב כדי לסמן ולכתוב כמה שורות. בימים שכבר יש בהם עמוד היא לא תגיע.
           </Text>
           <View style={styles.row}>
             <Button
-              title={`Remind me at ${formatTime(settings.reminderHour, settings.reminderMinute)}`}
+              title={`להזכיר לי ב־${formatTime(settings.reminderHour, settings.reminderMinute)}`}
               style={{ flex: 1 }}
               onPress={enableReminder}
             />
-            <Button title="Not now" variant="ghost" onPress={() => update({ reminderAsked: true })} />
+            <Button title="לא עכשיו" variant="ghost" onPress={() => update({ reminderAsked: true })} />
           </View>
         </Card>
       )}

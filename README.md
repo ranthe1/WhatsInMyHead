@@ -1,6 +1,6 @@
-# Kuntz
+# מה שיש לי בראש
 
-A private daily life tracker with an end-of-day journal, for iPhone.
+A private daily life tracker with an end-of-day journal, for iPhone. The whole app is in Hebrew and laid out right-to-left.
 
 ## What it does
 
@@ -8,12 +8,18 @@ A private daily life tracker with an end-of-day journal, for iPhone.
   - **Yes / no** checkmarks, e.g. *Worked out*, *Meditated*
   - **Amounts** with a +/− stepper or typed value, e.g. *Spanish: 30 min*, *Water: 6 glasses*
 
-  Add, rename, reorder or remove them under Settings → *Edit trackers* (or *Edit* on the Today screen). Removing a tracker hides it but keeps its history. It starts with *Worked out* (yes/no) and *Spanish* (minutes, ±15).
+  Add, rename, reorder or remove them under Settings → *Edit trackers* (or *Edit* on the Today screen). Removing a tracker hides it but keeps its history. It starts with *התאמנתי* (yes/no) and *ספרדית* (minutes, ±15).
 - **Mood**: one tap, five levels.
 - **End-of-day journal**: free writing that saves as you type, plus photos and place. The same page lets you fix the checkmarks for any past day.
 - **Journal tab**: a month calendar coloured by mood (a dot marks days with checkmarks), monthly stats per tracker (*Worked out 12 of 28 days*, *Spanish 6h 30m on 9 days*), every logged day, and search.
 - **Evening reminder**: one notification at a time you choose, skipped on days you've already journaled. Tapping it opens that day.
 - **Privacy**: everything stays on the phone (SQLite plus a photos folder). Settings → *Export as JSON* exports your trackers, logs and writing.
+
+## Hebrew & RTL
+
+- Every string is written in gender-neutral Hebrew (first person like *התאמנתי*, infinitives, or impersonal phrasing).
+- Dates use the `he-IL` locale and weeks start on Sunday (א׳).
+- RTL is forced natively with the `expo-localization` config plugin (`forcesRTL`). In Expo Go, which ignores that setting, `src/app/_layout.tsx` calls `I18nManager.forceRTL` and reloads once on first launch.
 
 Palette: Etruscan Red `#C55347`, Ecru `#C2AE93`, Madder Brown `#762C19`, Taupe Brown `#7A4456`.
 

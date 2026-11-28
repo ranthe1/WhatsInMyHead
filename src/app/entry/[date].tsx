@@ -109,7 +109,7 @@ export default function EntryScreen() {
     if (source === 'camera') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) {
-        Alert.alert('Camera access needed', 'Allow camera access in iOS Settings to take photos.');
+        Alert.alert('נדרשת גישה למצלמה', 'יש לאפשר גישה למצלמה בהגדרות של האייפון.');
         return;
       }
       result = await ImagePicker.launchCameraAsync(opts);
@@ -133,10 +133,10 @@ export default function EntryScreen() {
   };
 
   const removePhoto = (name: string) => {
-    Alert.alert('Remove photo?', undefined, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert('להסיר את התמונה?', undefined, [
+      { text: 'ביטול', style: 'cancel' },
       {
-        text: 'Remove',
+        text: 'הסרה',
         style: 'destructive',
         onPress: () => {
           change({ photos: (latest.current?.photos ?? []).filter((p) => p !== name) });
@@ -162,27 +162,23 @@ export default function EntryScreen() {
   };
 
   const removeEntry = () => {
-    Alert.alert(
-      'Delete this page?',
-      'The writing, mood and photos for this day will be gone. Checkmarks stay.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            if (timer.current) clearTimeout(timer.current);
-            latest.current?.photos.forEach(deletePhoto);
-            latest.current = { ...empty };
-            dirty.current = false;
-            await deleteEntry(db, date);
-            existed.current = false;
-            refreshReminders();
-            router.back();
-          },
+    Alert.alert('למחוק את העמוד?', 'הכתיבה, מצב הרוח והתמונות של היום הזה יימחקו. הסימונים יישארו.', [
+      { text: 'ביטול', style: 'cancel' },
+      {
+        text: 'מחיקה',
+        style: 'destructive',
+        onPress: async () => {
+          if (timer.current) clearTimeout(timer.current);
+          latest.current?.photos.forEach(deletePhoto);
+          latest.current = { ...empty };
+          dirty.current = false;
+          await deleteEntry(db, date);
+          existed.current = false;
+          refreshReminders();
+          router.back();
         },
-      ],
-    );
+      },
+    ]);
   };
 
   if (!draft) {
@@ -214,7 +210,7 @@ export default function EntryScreen() {
               value={draft.place ?? ''}
               onChangeText={(t) => change({ place: t || null, lat: null, lon: null })}
               onBlur={() => setEditingPlace(false)}
-              placeholder="Where are you?"
+              placeholder="איפה?"
               placeholderTextColor={c.textFaint}
               returnKeyType="done"
               style={[styles.placeInput, { color: c.text, borderColor: c.border }]}
@@ -229,11 +225,11 @@ export default function EntryScreen() {
             <View style={styles.metaRow}>
               <Pressable onPress={locate} hitSlop={6} disabled={locating}>
                 <Text style={[styles.meta, { color: c.accent }]}>
-                  {locating ? 'Finding you…' : '📍 Add place'}
+                  {locating ? 'מחפשים מיקום…' : '📍 הוספת מקום'}
                 </Text>
               </Pressable>
               <Pressable onPress={() => setEditingPlace(true)} hitSlop={6}>
-                <Text style={[styles.meta, { color: c.textFaint }]}>or type it</Text>
+                <Text style={[styles.meta, { color: c.textFaint }]}>או להקליד</Text>
               </Pressable>
             </View>
           )}
@@ -242,9 +238,9 @@ export default function EntryScreen() {
         {/* check-in for this day */}
         <Card>
           <View style={styles.labelRow}>
-            <Label>Check-in</Label>
+            <Label>סימונים</Label>
             <Pressable onPress={() => router.push('/trackers')} hitSlop={8}>
-              <Text style={[styles.meta, { color: c.accent, fontWeight: '600' }]}>Edit</Text>
+              <Text style={[styles.meta, { color: c.accent, fontWeight: '600' }]}>עריכה</Text>
             </Pressable>
           </View>
           <TrackerList date={date} />
@@ -255,7 +251,7 @@ export default function EntryScreen() {
         <TextInput
           value={draft.body}
           onChangeText={(body) => change({ body })}
-          placeholder="How did today go?"
+          placeholder="מה יש לי בראש היום?"
           placeholderTextColor={c.textFaint}
           multiline
           scrollEnabled={false}
@@ -265,7 +261,7 @@ export default function EntryScreen() {
 
         {/* photos */}
         <View style={{ gap: Spacing.sm }}>
-          {draft.photos.length > 0 && <Label>Photos</Label>}
+          {draft.photos.length > 0 && <Label>תמונות</Label>}
           <View style={styles.photoGrid}>
             {draft.photos.map((p) => (
               <Pressable key={p} onPress={() => setViewer(p)} onLongPress={() => removePhoto(p)}>
@@ -280,21 +276,21 @@ export default function EntryScreen() {
           </View>
           <View style={styles.metaRow}>
             <Pressable onPress={() => addPhotos('library')} hitSlop={6}>
-              <Text style={[styles.meta, { color: c.accent }]}>🖼 Add photos</Text>
+              <Text style={[styles.meta, { color: c.accent }]}>🖼 הוספת תמונות</Text>
             </Pressable>
             <Pressable onPress={() => addPhotos('camera')} hitSlop={6}>
-              <Text style={[styles.meta, { color: c.accent }]}>📷 Take one</Text>
+              <Text style={[styles.meta, { color: c.accent }]}>📷 צילום</Text>
             </Pressable>
           </View>
         </View>
 
         <View style={[styles.footer, { borderTopColor: c.border }]}>
           <Text style={[styles.meta, { color: c.textFaint }]}>
-            {words} {words === 1 ? 'word' : 'words'} · saved automatically
+            {words === 1 ? 'מילה אחת' : `${words} מילים`} · נשמר אוטומטית
           </Text>
           {(hasContent(draft) || !!draft.place) && (
             <Pressable onPress={removeEntry} hitSlop={6}>
-              <Text style={[styles.meta, { color: c.danger }]}>Delete</Text>
+              <Text style={[styles.meta, { color: c.danger }]}>מחיקה</Text>
             </Pressable>
           )}
         </View>
@@ -309,7 +305,7 @@ export default function EntryScreen() {
             <Pressable
               onPress={() => removePhoto(viewer)}
               style={[styles.viewerButton, { bottom: insets.bottom + 24 }]}>
-              <Text style={{ color: '#fff', fontSize: 15 }}>Remove photo</Text>
+              <Text style={{ color: '#fff', fontSize: 15 }}>הסרת התמונה</Text>
             </Pressable>
           )}
         </Pressable>

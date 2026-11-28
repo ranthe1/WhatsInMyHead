@@ -52,10 +52,10 @@ export default function TrackersScreen() {
   };
 
   const remove = (t: Tracker) => {
-    Alert.alert(`Remove “${t.name}”?`, 'It disappears from your daily check-in. Past entries are kept.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(`להסיר את „${t.name}”?`, 'הוא ייעלם מהסימון היומי. ההיסטוריה נשמרת.', [
+      { text: 'ביטול', style: 'cancel' },
       {
-        text: 'Remove',
+        text: 'הסרה',
         style: 'destructive',
         onPress: async () => {
           await archiveTracker(db, t.id);
@@ -71,11 +71,11 @@ export default function TrackersScreen() {
         style={{ backgroundColor: c.background }}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.container, { paddingBottom: insets.bottom + 60 }]}>
-        <Label>Your daily check-in</Label>
+        <Label>הסימון היומי שלי</Label>
         <Card style={{ gap: 0, paddingVertical: Spacing.xs }}>
           {trackers.length === 0 && (
             <Text style={[styles.hint, { color: c.textSecondary, paddingVertical: Spacing.md }]}>
-              Nothing yet. Add your first one below.
+              עוד אין כלום. אפשר להוסיף למטה.
             </Text>
           )}
           {trackers.map((t, i) => (
@@ -91,7 +91,7 @@ export default function TrackersScreen() {
                 placeholderTextColor={c.textFaint}
                 onEndEditing={(e) => updateTracker(db, t.id, { icon: e.nativeEvent.text.trim().slice(0, 4) })}
                 style={[styles.iconInput, { backgroundColor: c.background, color: c.text }]}
-                accessibilityLabel={`${t.name} icon`}
+                accessibilityLabel={`סמל: ${t.name}`}
               />
               <View style={{ flex: 1 }}>
                 <TextInput
@@ -101,12 +101,12 @@ export default function TrackersScreen() {
                     if (name) updateTracker(db, t.id, { name });
                   }}
                   style={[styles.nameInput, { color: c.text }]}
-                  accessibilityLabel="Name"
+                  accessibilityLabel="שם"
                 />
                 <Text style={[styles.hint, { color: c.textSecondary }]}>
                   {t.kind === 'check'
-                    ? 'Yes / no'
-                    : `Amount${t.unit ? ` in ${t.unit}` : ''} · steps of ${t.step}`}
+                    ? 'כן / לא'
+                    : `כמות${t.unit ? ` (${t.unit})` : ''} · קפיצות של ${t.step}`}
                 </Text>
               </View>
               <View style={styles.actions}>
@@ -114,14 +114,14 @@ export default function TrackersScreen() {
                   onPress={() => move(i, -1)}
                   disabled={i === 0}
                   hitSlop={4}
-                  accessibilityLabel="Move up">
+                  accessibilityLabel="להזיז למעלה">
                   <Text style={[styles.action, { color: i === 0 ? c.border : c.textSecondary }]}>↑</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => move(i, 1)}
                   disabled={i === trackers.length - 1}
                   hitSlop={4}
-                  accessibilityLabel="Move down">
+                  accessibilityLabel="להזיז למטה">
                   <Text
                     style={[
                       styles.action,
@@ -130,7 +130,7 @@ export default function TrackersScreen() {
                     ↓
                   </Text>
                 </Pressable>
-                <Pressable onPress={() => remove(t)} hitSlop={4} accessibilityLabel={`Remove ${t.name}`}>
+                <Pressable onPress={() => remove(t)} hitSlop={4} accessibilityLabel={`הסרת ${t.name}`}>
                   <Text style={[styles.action, { color: c.danger }]}>✕</Text>
                 </Pressable>
               </View>
@@ -138,7 +138,7 @@ export default function TrackersScreen() {
           ))}
         </Card>
 
-        <Label style={{ marginTop: Spacing.lg }}>Add something to track</Label>
+        <Label style={{ marginTop: Spacing.lg }}>להוסיף משהו למעקב</Label>
         <AddTrackerForm onAdded={load} />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -146,12 +146,12 @@ export default function TrackersScreen() {
 }
 
 const SUGGESTIONS: { name: string; icon: string; kind: TrackerKind; unit?: string; step?: number }[] = [
-  { name: 'Meditated', icon: '🧘', kind: 'check' },
-  { name: 'Read', icon: '📖', kind: 'number', unit: 'min', step: 15 },
-  { name: 'Water', icon: '💧', kind: 'number', unit: 'glasses', step: 1 },
-  { name: 'No alcohol', icon: '🚫', kind: 'check' },
-  { name: 'Sleep', icon: '😴', kind: 'number', unit: 'hours', step: 0.5 },
-  { name: 'Called family', icon: '📞', kind: 'check' },
+  { name: 'מדיטציה', icon: '🧘', kind: 'check' },
+  { name: 'קריאה', icon: '📖', kind: 'number', unit: 'דק׳', step: 15 },
+  { name: 'מים', icon: '💧', kind: 'number', unit: 'כוסות', step: 1 },
+  { name: 'בלי אלכוהול', icon: '🚫', kind: 'check' },
+  { name: 'שינה', icon: '😴', kind: 'number', unit: 'שעות', step: 0.5 },
+  { name: 'דיברתי עם המשפחה', icon: '📞', kind: 'check' },
 ];
 
 function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
@@ -160,7 +160,7 @@ function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('');
   const [kind, setKind] = useState<TrackerKind>('check');
-  const [unit, setUnit] = useState('min');
+  const [unit, setUnit] = useState('דק׳');
   const [step, setStep] = useState('15');
 
   const save = async (t?: (typeof SUGGESTIONS)[number]) => {
@@ -189,12 +189,12 @@ function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
           placeholder="🙂"
           placeholderTextColor={c.textFaint}
           style={[inputStyle, { width: 52, textAlign: 'center' }]}
-          accessibilityLabel="Icon (optional)"
+          accessibilityLabel="סמל (לא חובה)"
         />
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="e.g. Worked out, Guitar practice"
+          placeholder="למשל: התאמנתי, תרגול גיטרה"
           placeholderTextColor={c.textFaint}
           style={[inputStyle, { flex: 1 }]}
           returnKeyType="done"
@@ -205,8 +205,8 @@ function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
       <View style={[styles.segment, { backgroundColor: c.background, borderColor: c.border }]}>
         {(
           [
-            ['check', 'Yes / no ✓'],
-            ['number', 'Amount (e.g. minutes)'],
+            ['check', 'כן / לא ✓'],
+            ['number', 'כמות (למשל דקות)'],
           ] as const
         ).map(([k, label]) => (
           <Pressable
@@ -223,27 +223,27 @@ function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
       {kind === 'number' && (
         <View style={styles.formRow}>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[styles.hint, { color: c.textSecondary }]}>Unit</Text>
+            <Text style={[styles.hint, { color: c.textSecondary }]}>יחידה</Text>
             <TextInput
               value={unit}
               onChangeText={setUnit}
-              placeholder="min, pages, km…"
+              placeholder="דק׳, עמודים, ק״מ…"
               placeholderTextColor={c.textFaint}
               autoCapitalize="none"
               style={inputStyle}
             />
           </View>
           <View style={{ width: 110, gap: 4 }}>
-            <Text style={[styles.hint, { color: c.textSecondary }]}>+/− step</Text>
+            <Text style={[styles.hint, { color: c.textSecondary }]}>קפיצה ב־+/−</Text>
             <TextInput value={step} onChangeText={setStep} keyboardType="decimal-pad" style={inputStyle} />
           </View>
         </View>
       )}
 
-      <Button title="Add" onPress={() => save()} disabled={!name.trim()} />
+      <Button title="הוספה" onPress={() => save()} disabled={!name.trim()} />
 
       <View style={{ gap: Spacing.sm }}>
-        <Text style={[styles.hint, { color: c.textSecondary }]}>Or tap a suggestion:</Text>
+        <Text style={[styles.hint, { color: c.textSecondary }]}>או לבחור הצעה:</Text>
         <View style={styles.chips}>
           {SUGGESTIONS.map((s) => (
             <Pressable

@@ -48,7 +48,8 @@ export function useTheme(): ThemeColors {
 }
 
 export const Fonts = {
-  serif: Platform.select({ ios: 'Georgia', default: 'serif' }),
+  // Georgia has no Hebrew glyphs; the iOS system font has a good Hebrew face.
+  serif: Platform.select({ ios: 'System', default: 'sans-serif' }),
   sans: Platform.select({ ios: 'System', default: 'sans-serif' }),
 };
 
@@ -58,11 +59,11 @@ export type Mood = 1 | 2 | 3 | 4 | 5;
 
 /** Mood scale runs from cool taupe (rough) to deep madder (great). */
 export const Moods: { value: Mood; label: string; emoji: string; color: string; onColor: string }[] = [
-  { value: 1, label: 'Rough', emoji: '☁️', color: Palette.taupe, onColor: '#FFFFFF' },
-  { value: 2, label: 'Low', emoji: '🌧', color: '#A98A8F', onColor: '#FFFFFF' },
-  { value: 3, label: 'Okay', emoji: '🌤', color: Palette.ecru, onColor: '#2E1A14' },
-  { value: 4, label: 'Good', emoji: '☀️', color: Palette.etruscan, onColor: '#FFFFFF' },
-  { value: 5, label: 'Great', emoji: '🌈', color: Palette.madder, onColor: '#FFFFFF' },
+  { value: 1, label: 'קשה', emoji: '☁️', color: Palette.taupe, onColor: '#FFFFFF' },
+  { value: 2, label: 'ירוד', emoji: '🌧', color: '#A98A8F', onColor: '#FFFFFF' },
+  { value: 3, label: 'בסדר', emoji: '🌤', color: Palette.ecru, onColor: '#2E1A14' },
+  { value: 4, label: 'טוב', emoji: '☀️', color: Palette.etruscan, onColor: '#FFFFFF' },
+  { value: 5, label: 'מעולה', emoji: '🌈', color: Palette.madder, onColor: '#FFFFFF' },
 ];
 
 export function moodInfo(mood: number | null | undefined) {

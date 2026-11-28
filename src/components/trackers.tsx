@@ -44,7 +44,7 @@ export function TrackerList({ date, onChange }: { date: string; onChange?: (logs
   if (trackers.length === 0) {
     return (
       <Pressable onPress={() => router.push('/trackers')} hitSlop={6}>
-        <Text style={{ color: c.accent, fontSize: 15 }}>+ Add something to track</Text>
+        <Text style={{ color: c.accent, fontSize: 15 }}>+ להוסיף משהו למעקב</Text>
       </Pressable>
     );
   }
@@ -148,7 +148,7 @@ function NumberRow({
           onPress={() => bump(-1)}
           disabled={!value}
           hitSlop={6}
-          accessibilityLabel={`Less ${tracker.name}`}
+          accessibilityLabel={`פחות ${tracker.name}`}
           style={[styles.stepBtn, { backgroundColor: c.accentSoft, opacity: value ? 1 : 0.4 }]}>
           <Text style={[styles.stepText, { color: c.accent }]}>−</Text>
         </Pressable>
@@ -162,14 +162,14 @@ function NumberRow({
           placeholder="0"
           placeholderTextColor={c.textFaint}
           selectTextOnFocus
-          accessibilityLabel={`${tracker.name} amount`}
+          accessibilityLabel={`כמות ${tracker.name}`}
           style={[styles.amount, { color: value ? c.text : c.textFaint }]}
         />
         {tracker.unit ? <Text style={[styles.unit, { color: c.textSecondary }]}>{tracker.unit}</Text> : null}
         <Pressable
           onPress={() => bump(1)}
           hitSlop={6}
-          accessibilityLabel={`More ${tracker.name}`}
+          accessibilityLabel={`יותר ${tracker.name}`}
           style={[styles.stepBtn, { backgroundColor: c.accent }]}>
           <Text style={[styles.stepText, { color: '#fff' }]}>+</Text>
         </Pressable>
