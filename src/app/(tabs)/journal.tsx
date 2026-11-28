@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, TextInput } from '@/components/text';
 import { Card, Label } from '@/components/ui';
 import { Fonts, Moods, Spacing, moodLabel, useTheme } from '@/constants/theme';
-import { formatShort, monthLabel, toKey, todayKey } from '@/lib/dates';
+import { formatShort, monthLabel, toKey, todayKey, todayDate } from '@/lib/dates';
 import {
   formatAmount,
   getAllEntries,
@@ -28,7 +28,7 @@ export default function JournalScreen() {
   const c = useTheme();
   const db = useDb();
   const insets = useSafeAreaInsets();
-  const now = new Date();
+  const now = todayDate(); // the app's day (switches at the chosen hour, not midnight)
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
   const [entries, setEntries] = useState<Entry[]>([]);

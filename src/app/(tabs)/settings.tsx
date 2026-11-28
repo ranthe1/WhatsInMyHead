@@ -78,6 +78,43 @@ export default function SettingsScreen() {
         </Card>
       </Pressable>
 
+      <Label style={styles.section}>יום</Label>
+      <Card>
+        <View style={styles.row}>
+          <Text style={[styles.rowText, { color: c.text }]}>היום מתחלף בשעה</Text>
+          <View style={styles.stepper}>
+            <Pressable
+              onPress={() => update({ dayStartHour: Math.max(0, settings.dayStartHour - 1) })}
+              disabled={settings.dayStartHour <= 0}
+              hitSlop={6}
+              accessibilityLabel="מוקדם יותר"
+              style={[
+                styles.stepBtn,
+                { backgroundColor: c.secondarySoft, opacity: settings.dayStartHour <= 0 ? 0.4 : 1 },
+              ]}>
+              <Text style={[styles.stepText, { color: c.text }]}>−</Text>
+            </Pressable>
+            <Text style={[styles.hour, { color: c.text }]}>{formatTime(settings.dayStartHour, 0)}</Text>
+            <Pressable
+              onPress={() => update({ dayStartHour: Math.min(12, settings.dayStartHour + 1) })}
+              disabled={settings.dayStartHour >= 12}
+              hitSlop={6}
+              accessibilityLabel="מאוחר יותר"
+              style={[
+                styles.stepBtn,
+                { backgroundColor: c.accent, opacity: settings.dayStartHour >= 12 ? 0.4 : 1 },
+              ]}>
+              <Text style={[styles.stepText, { color: c.onAccent }]}>+</Text>
+            </Pressable>
+          </View>
+        </View>
+        <Text style={[styles.hint, { color: c.textSecondary }]}>
+          {settings.dayStartHour === 0
+            ? 'היום מתחלף בחצות, כרגיל.'
+            : `עד ${formatTime(settings.dayStartHour, 0)} בבוקר זה עדיין היום הקודם, כך שמה שתכתוב אחרי חצות נשמר ליום שעבר עליך.`}
+        </Text>
+      </Card>
+
       {!isWeb && (
         <>
           <Label style={styles.section}>תזכורת ערב</Label>
@@ -166,5 +203,9 @@ const styles = StyleSheet.create({
   section: { marginTop: Spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 },
   rowText: { fontSize: 16 },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  stepBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  stepText: { fontSize: 20, fontWeight: '600', lineHeight: 22 },
+  hour: { fontSize: 17, fontWeight: '600', minWidth: 52, textAlign: 'center' },
   hint: { fontSize: 13, lineHeight: 18 },
 });

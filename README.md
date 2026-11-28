@@ -11,6 +11,7 @@ A private daily life tracker with an end-of-day journal, for iPhone. The whole a
   Add, rename, reorder or remove them under Settings → *Edit trackers* (or *Edit* on the Today screen). Removing a tracker hides it but keeps its history. It starts with *התאמנתי* (yes/no) and *ספרדית* (minutes, ±15).
 - **Mood**: not a scale but options; one per day: 😁 יום טוב · 🤓 ראש בוגר · 😕 לא משהו · 🤯 הזיה · 🙄 שעמום · 🫩 עייף · 💩 חרא · 😡 מתסכל · 👑 מצוין. The Journal shows each day's mood on the calendar and a monthly count.
 - **End-of-day journal**: free writing that saves as you type, plus photos and place. The same page lets you fix the checkmarks for any past day.
+- **Day switch**: the app's day changes at 6:00 by default, not midnight, so writing at 1 AM goes to the day you lived. Between midnight and the switch, Today shows a note ("עדיין יום שבת…"). It's adjustable in Settings → יום (00:00–12:00).
 - **Journal tab**: a month calendar showing each day's mood emoji (a dot marks days with only checkmarks), monthly stats per tracker (*Worked out 12 of 28 days*, *Spanish 6h 30m on 9 days*), every logged day, and search.
 - **Evening reminder** (native app only): one notification at a time you choose, skipped on days you've already journaled.
 - **Privacy**: everything stays on the phone (SQLite plus a photos folder). Settings exports everything as a CSV spreadsheet (one row per day, one column per tracker, plus mood, place and journal text) that opens in Excel, Numbers or Google Sheets.

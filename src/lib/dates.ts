@@ -13,8 +13,37 @@ export function fromKey(key: string): Date {
   return new Date(y, m - 1, d);
 }
 
-export function todayKey(): string {
-  return toKey(new Date());
+/**
+ * The app's day doesn't flip at midnight: until `dayStartHour` (default 6:00)
+ * it's still the previous day, so writing at 1 AM lands on the day you lived.
+ * Set from Settings via setDayStartHour().
+ */
+let dayStartHour = 6;
+export const DEFAULT_DAY_START_HOUR = 6;
+
+export function setDayStartHour(h: number) {
+  dayStartHour = Math.max(0, Math.min(12, Math.round(h)));
+}
+
+export function getDayStartHour() {
+  return dayStartHour;
+}
+
+/** The app's current day as YYYY-MM-DD. */
+export function todayKey(now = new Date(), startHour = dayStartHour): string {
+  const d = new Date(now);
+  if (d.getHours() < startHour) d.setDate(d.getDate() - 1);
+  return toKey(d);
+}
+
+/** The app's current day as a Date (local midnight of that day). */
+export function todayDate(): Date {
+  return fromKey(todayKey());
+}
+
+/** True between midnight and the day switch, when the app still shows yesterday. */
+export function isLateNight(now = new Date()): boolean {
+  return todayKey(now) !== toKey(now);
 }
 
 export function addDays(key: string, days: number): string {

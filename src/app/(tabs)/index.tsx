@@ -11,7 +11,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TrackerList } from '@/components/trackers';
 import { Button, Card, Label, MoodPicker } from '@/components/ui';
 import { Fonts, Spacing, moodLabel, useTheme, type Mood } from '@/constants/theme';
-import { addDays, formatLong, formatTime, greeting, toKey, todayKey } from '@/lib/dates';
+import {
+  addDays,
+  formatLong,
+  formatTime,
+  greeting,
+  toKey,
+  todayKey,
+  LOCALE,
+  fromKey,
+  isLateNight,
+  todayDate,
+} from '@/lib/dates';
 import { getEntry, getWrittenDates, saveEntry, type Entry } from '@/lib/db';
 import { photoUri } from '@/lib/photos';
 import { ensureNotificationPermission } from '@/lib/reminders';
@@ -40,13 +51,14 @@ export default function TodayScreen() {
   const [memory, setMemory] = useState<{ label: string; entry: Entry } | null>(null);
 
   const load = useCallback(async () => {
-    const key = todayKey();
+    const key = todayKey(new Date(), settings.dayStartHour);
+    const e = await getEntry(db, key);
     setToday(key);
-    setEntry(await getEntry(db, key));
+    setEntry(e);
     setStreak(streakFrom(await getWrittenDates(db), key));
 
     // "On this day": a year ago, else a month ago, else a week ago.
-    const monthAgo = new Date();
+    const monthAgo = todayDate();
     monthAgo.setMonth(monthAgo.getMonth() - 1);
     const candidates: [string, string][] = [
       ['היום לפני שנה', `${Number(key.slice(0, 4)) - 1}${key.slice(4)}`],
@@ -62,7 +74,7 @@ export default function TodayScreen() {
       }
     }
     setMemory(found);
-  }, [db]);
+  }, [db, settings.dayStartHour]);
 
   useFocusEffect(
     useCallback(() => {
@@ -111,6 +123,12 @@ export default function TodayScreen() {
       <View style={{ gap: 2 }}>
         <Text style={[styles.greeting, { color: c.text }]}>{greeting()}</Text>
         <Text style={[styles.date, { color: c.text }]}>{formatLong(today)}</Text>
+        {isLateNight() && (
+          <Text style={[styles.lateNight, { color: c.textSecondary }]}>
+            עדיין {fromKey(today).toLocaleDateString(LOCALE, { weekday: 'long' })} · היום מתחלף ב־
+            {formatTime(settings.dayStartHour, 0)}
+          </Text>
+        )}
         {streak > 1 && <Text style={[styles.stat, { color: c.link }]}>כתבת {streak} ימים ברצף</Text>}
       </View>
 
@@ -200,6 +218,7 @@ const styles = StyleSheet.create({
   container: { paddingHorizontal: Spacing.md, gap: Spacing.md },
   greeting: { fontSize: 36, fontFamily: Fonts.title },
   date: { fontSize: 16 },
+  lateNight: { fontSize: 14, marginTop: 2 },
   stat: { fontSize: 14, fontWeight: '600', marginTop: Spacing.xs },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   edit: { fontSize: 15, fontWeight: '600' },
