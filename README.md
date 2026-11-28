@@ -9,7 +9,7 @@ A private daily life tracker with an end-of-day journal, for iPhone. The whole a
   - **Amounts** with a +/− stepper or typed value, e.g. *Spanish: 30 min*, *Water: 6 glasses*
 
   Add, rename, reorder or remove them under Settings → *Edit trackers* (or *Edit* on the Today screen). Removing a tracker hides it but keeps its history. It starts with *התאמנתי* (yes/no) and *ספרדית* (minutes, ±15).
-- **Mood**: not a scale but options; pick any that fit the day: 😁 יום טוב · 🤓 ראש בוגר · 😕 לא משהו · 🤯 הזיה · 🙄 שעמום · 🫩 עייף · 💩 חרא · 😡 מתסכל · 👑 מצוין. The Journal shows each day's first mood on the calendar and a monthly count.
+- **Mood**: not a scale but options; one per day: 😁 יום טוב · 🤓 ראש בוגר · 😕 לא משהו · 🤯 הזיה · 🙄 שעמום · 🫩 עייף · 💩 חרא · 😡 מתסכל · 👑 מצוין. The Journal shows each day's mood on the calendar and a monthly count.
 - **End-of-day journal**: free writing that saves as you type, plus photos and place. The same page lets you fix the checkmarks for any past day.
 - **Journal tab**: a month calendar showing each day's mood emoji (a dot marks days with only checkmarks), monthly stats per tracker (*Worked out 12 of 28 days*, *Spanish 6h 30m on 9 days*), every logged day, and search.
 - **Evening reminder** (native app only): one notification at a time you choose, skipped on days you've already journaled.

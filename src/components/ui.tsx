@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/text';
-import { Moods, Spacing, cleanMoods, useTheme, type Mood } from '@/constants/theme';
+import { Moods, Spacing, useTheme, type Mood } from '@/constants/theme';
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
@@ -51,7 +51,7 @@ export function Button({
   );
 }
 
-/** Day moods: pick any that fit; tap again to remove. */
+/** Day mood: one per day. Picking another replaces it; tapping the chosen one clears it. */
 export function MoodPicker({
   value,
   onChange,
@@ -69,13 +69,13 @@ export function MoodPicker({
         return (
           <Pressable
             key={m.id}
-            accessibilityRole="checkbox"
+            accessibilityRole="radio"
             accessibilityLabel={m.label}
             accessibilityState={{ checked: selected }}
             aria-checked={selected}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-              onChange(selected ? value.filter((x) => x !== m.id) : cleanMoods([...value, m.id]));
+              onChange(selected ? [] : [m.id]);
             }}
             style={[
               styles.moodItem,

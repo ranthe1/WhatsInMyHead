@@ -96,8 +96,9 @@ export function upgradeMoods(data: Snapshot): boolean {
     if (!Array.isArray(e.moods)) {
       e.moods = moodsFromLegacy(e.mood);
       changed = true;
-    } else {
-      e.moods = cleanMoods(e.moods);
+    } else if (e.moods.length > 1 || cleanMoods(e.moods).length !== e.moods.length) {
+      e.moods = cleanMoods(e.moods); // one mood per day
+      changed = true;
     }
     if ('mood' in e) {
       delete e.mood;

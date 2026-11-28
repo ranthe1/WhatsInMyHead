@@ -62,7 +62,7 @@ export const Fonts = {
 export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
 /**
- * Day moods are options, not a scale: pick any that fit (or none).
+ * Day moods are options, not a scale: pick one (or none) per day.
  * The emoji itself is what gets stored.
  */
 export const Moods = [
@@ -81,10 +81,11 @@ export type Mood = (typeof Moods)[number]['id'];
 
 const MOOD_IDS = new Set<string>(Moods.map((m) => m.id));
 
-/** Keeps only known moods, in the picker's order. */
+/** Keeps at most one known mood per day (the first one saved). */
 export function cleanMoods(v: unknown): Mood[] {
   if (!Array.isArray(v)) return [];
-  return Moods.map((m) => m.id).filter((id) => v.includes(id));
+  const first = v.find((x): x is Mood => typeof x === 'string' && MOOD_IDS.has(x));
+  return first ? [first] : [];
 }
 
 export function isMood(v: unknown): v is Mood {
