@@ -50,9 +50,24 @@ async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
 export async function pickAndRestoreBackup(): Promise<'restored' | 'cancelled' | 'invalid'> {
   const file = await pickFile();
   if (!file) return 'cancelled';
+  return restoreFromText(await file.text());
+}
+
+/** Reads a backup's date without restoring it (null if it isn't a valid backup). */
+export function backupDate(text: string): string | null {
+  try {
+    const parsed = JSON.parse(text) as BackupFile;
+    return parsed?.app === 'whatsinmyhead' && isSnapshot(parsed.data) ? parsed.createdAt : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Replaces everything on this device with the given backup, then reloads. */
+export async function restoreFromText(text: string): Promise<'restored' | 'invalid'> {
   let parsed: BackupFile;
   try {
-    parsed = JSON.parse(await file.text());
+    parsed = JSON.parse(text);
   } catch {
     return 'invalid';
   }

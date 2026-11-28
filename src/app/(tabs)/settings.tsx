@@ -8,7 +8,9 @@ import { Text } from '@/components/text';
 import { Button, Card, Label } from '@/components/ui';
 import { Fonts, Spacing, useTheme } from '@/constants/theme';
 import { formatTime, todayKey } from '@/lib/dates';
+import { CloudBackupCard } from '@/components/cloud-backup';
 import { Alert } from '@/lib/alert';
+import { cloudBackupSupported } from '@/lib/cloud-backup';
 import { backupSupported, makeBackup, pickAndRestoreBackup } from '@/lib/backup';
 import { useDb } from '@/lib/db-provider';
 import { buildCsv } from '@/lib/export';
@@ -132,7 +134,7 @@ export default function SettingsScreen() {
       <Card>
         <Text style={[styles.hint, { color: c.textSecondary, fontSize: 14, lineHeight: 20 }]}>
           {isWeb
-            ? 'הכול נשמר רק בדפדפן בטלפון הזה, בלי חשבון ובלי ענן. אם תמחק את נתוני הספארי, הכול יימחק, אז כדאי לשמור גיבוי מדי פעם.'
+            ? 'הכול נשמר רק בטלפון הזה. שים לב: מחיקת האייקון ממסך הבית או ניקוי נתוני ספארי מוחקים את הנתונים, אז כדאי להפעיל גיבוי אוטומטי למטה.'
             : 'הכול נשמר רק בטלפון הזה, בלי חשבון ובלי ענן, ונכלל בגיבוי הרגיל של האייפון.'}
         </Text>
         <Button title="ייצוא לטבלה (אקסל)" variant="secondary" onPress={exportAll} />
@@ -144,8 +146,9 @@ export default function SettingsScreen() {
       {backupSupported && (
         <>
           <Label style={styles.section}>גיבוי</Label>
+          {cloudBackupSupported && <CloudBackupCard />}
           <Card>
-            <Button title="שמירת גיבוי מלא" variant="secondary" onPress={backup} />
+            <Button title="שמירת קובץ גיבוי" variant="secondary" onPress={backup} />
             <Text style={[styles.hint, { color: c.textSecondary }]}>
               קובץ אחד עם הכול, כולל התמונות. כדאי לשמור אותו ב־Files או ב־iCloud Drive.
             </Text>

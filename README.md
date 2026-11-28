@@ -30,7 +30,8 @@ Fonts: **Drugulin CLM Bold** (Culmus, GPL-2) for titles and **Miriam Libre** (OF
 The app runs in Safari and installs to the iPhone home screen. It's free, with no App Store and no computer needed after setup.
 
 - **Install on iPhone:** open the site in Safari, tap Share, then *Add to Home Screen*. It opens full-screen with its own icon and works offline.
-- **Data:** stored in the browser on that phone (IndexedDB, with photos resized to at most 1600px). Settings → *שמירת גיבוי מלא* saves one file with everything, photos included. *שחזור מגיבוי* restores it. Clearing Safari's website data deletes the journal, so save a backup now and then.
+- **Automatic backup (recommended):** Settings → *גיבוי אוטומטי ל-GitHub*. The app saves everything (photos included) to `whatsinmyhead-backup.json` in a **private** repo you choose, about 15 seconds after each change and when you leave the app. Every save is a commit, so the repo keeps the full history. It needs a fine-grained token with *Contents: read and write* on that one repo, stored only on the phone. Public repos are refused, and an empty, freshly installed app never overwrites an existing backup; it offers to restore it instead.
+- **Data:** stored in the browser on that phone (IndexedDB, with photos resized to at most 1600px). Settings → *שמירת גיבוי מלא* saves one file with everything, photos included. *שחזור מגיבוי* restores it. Deleting the home-screen icon or clearing Safari's website data deletes the journal, so turn on the automatic backup.
 - **Export:** Settings → *ייצוא לטבלה (אקסל)* creates a CSV spreadsheet (UTF-8 with BOM, so Hebrew shows correctly in Excel).
 - **Not in the web version:** reminders, and GPS place lookup (turning coordinates into a city name would need an outside service). You type the place yourself.
 
@@ -63,6 +64,7 @@ The same code still builds as a native iOS app (SQLite, reminders, GPS). You can
 | `src/components/trackers.tsx` | The checkmark and stepper rows |
 | `src/lib/db.ts` / `db.web.ts` | Storage: SQLite (native) and IndexedDB (web), same API |
 | `src/lib/backup.web.ts` | Full backup and restore (web) |
+| `src/lib/cloud-backup.web.ts` | Automatic backup to a private GitHub repo |
 | `scripts/build-web.js` | Web build: PWA tags, manifest, offline service worker |
 | `scripts/make-icons.py` | App icons from `assets/icon-logo.png` (hair and beard from the oil-pastel portrait) |
 | `src/lib/reminders.ts` | Evening notifications |

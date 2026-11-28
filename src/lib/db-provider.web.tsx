@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { startCloudBackup } from '@/lib/cloud-backup.web';
 import { openWebDb, type Db } from '@/lib/db.web';
 import { requestPersistence } from '@/lib/idb';
 import { loadPhotos } from '@/lib/photos.web';
@@ -13,7 +14,9 @@ export function DbProvider({ children }: { children: ReactNode }) {
     (async () => {
       requestPersistence();
       await loadPhotos();
-      setDb(await openWebDb());
+      const opened = await openWebDb();
+      startCloudBackup(opened);
+      setDb(opened);
     })();
   }, []);
   if (!db) return null;

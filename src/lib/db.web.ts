@@ -29,12 +29,24 @@ export type Snapshot = {
 export class Db {
   constructor(public data: Snapshot) {}
   private chain: Promise<void> = Promise.resolve();
+  private listeners = new Set<() => void>();
+  /** Called after every change (used by the automatic online backup). */
+  onChange(fn: () => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
   /** Writes are queued so they land in order. */
   save(): Promise<void> {
     const copy = structuredClone(this.data);
     this.chain = this.chain.then(() => idbPut('kv', SNAPSHOT_KEY, copy)).catch(() => {});
+    this.listeners.forEach((fn) => fn());
     return this.chain;
   }
+}
+
+/** True when nothing has been logged yet (a fresh install). */
+export function isEmptyJournal(data: Snapshot): boolean {
+  return Object.keys(data.entries).length === 0 && Object.keys(data.logs).length === 0;
 }
 
 const SNAPSHOT_KEY = 'snapshot';
