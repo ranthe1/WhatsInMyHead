@@ -210,7 +210,7 @@ export default function EntryScreen() {
               value={draft.place ?? ''}
               onChangeText={(t) => change({ place: t || null, lat: null, lon: null })}
               onBlur={() => setEditingPlace(false)}
-              placeholder="איפה?"
+              placeholder="מאיפה אתה כותב?"
               placeholderTextColor={c.textFaint}
               returnKeyType="done"
               style={[styles.placeInput, { color: c.text, borderColor: c.border }]}
@@ -251,7 +251,7 @@ export default function EntryScreen() {
         <TextInput
           value={draft.body}
           onChangeText={(body) => change({ body })}
-          placeholder="מה יש לי בראש היום?"
+          placeholder="איך היה היום?"
           placeholderTextColor={c.textFaint}
           multiline
           scrollEnabled={false}

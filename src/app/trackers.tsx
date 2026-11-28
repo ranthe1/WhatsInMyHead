@@ -194,7 +194,7 @@ function AddTrackerForm({ onAdded }: { onAdded: () => void }) {
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="למשל: התאמנתי, תרגול גיטרה"
+          placeholder="התאמנתי, תרגול גיטרה"
           placeholderTextColor={c.textFaint}
           style={[inputStyle, { flex: 1 }]}
           returnKeyType="done"

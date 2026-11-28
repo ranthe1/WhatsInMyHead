@@ -149,8 +149,8 @@ export default function TodayScreen() {
       ) : (
         <Card style={{ gap: Spacing.md }}>
           <Label>סוף היום</Label>
-          <Text style={[styles.journalCall, { color: c.text }]}>כמה שורות על היום?</Text>
-          <Button title="תכתוב את העמוד של הערב" onPress={openToday} />
+          <Text style={[styles.journalCall, { color: c.text }]}>צדיק כתבת היום?</Text>
+          <Button title="זמן לסכם את היום" onPress={openToday} />
         </Card>
       )}
 

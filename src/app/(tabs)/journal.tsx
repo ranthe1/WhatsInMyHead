@@ -102,7 +102,7 @@ export default function JournalScreen() {
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="חיפוש ביומן"
+        placeholder="חיפוש"
         placeholderTextColor={c.textFaint}
         clearButtonMode="while-editing"
         style={[styles.search, { backgroundColor: c.card, borderColor: c.border, color: c.text }]}
