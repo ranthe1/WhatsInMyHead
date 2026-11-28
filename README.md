@@ -8,7 +8,7 @@ A small, private journal for iPhone. One page per day, a prompt to get you start
 - **Writing page**: free writing that saves as you type, plus mood, photos (library or camera) and place (GPS turned into "City, Country", or typed by hand).
 - **Journal**: a month calendar coloured by mood, the list of that month's pages, and search across everything.
 - **Reminders**: one local notification a day at the time you choose. Each reminder shows *that day's* prompt and is skipped on days you've already written. Tapping it opens the day's page.
-- **Prompts**: about 185 hand-written prompts in 9 themes, each of which you can switch off in Settings.
+- **Prompts**: 190 hand-written prompts in 9 themes, each of which you can switch off in Settings.
 - **Privacy**: everything is stored on the phone (SQLite plus a photos folder). There is no account or server. Settings → *Export as JSON* gives you a copy of your writing.
 
 ## Run it on your iPhone (quickest)
