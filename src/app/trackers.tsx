@@ -83,16 +83,17 @@ export default function TrackersScreen() {
                 defaultValue={t.icon}
                 placeholder="•"
                 placeholderTextColor={c.textFaint}
-                onEndEditing={(e) => updateTracker(db, t.id, { icon: e.nativeEvent.text.trim().slice(0, 4) })}
+                // Saves as you type (the web build never fires onEndEditing).
+                onChangeText={(v) => updateTracker(db, t.id, { icon: v.trim().slice(0, 4) })}
                 style={[styles.iconInput, { backgroundColor: c.background, color: c.text }]}
                 accessibilityLabel={`סמל: ${t.name}`}
               />
               <View style={{ flex: 1 }}>
                 <TextInput
                   defaultValue={t.name}
-                  onEndEditing={(e) => {
-                    const name = e.nativeEvent.text.trim();
-                    if (name) updateTracker(db, t.id, { name });
+                  onChangeText={(v) => {
+                    const name = v.trim();
+                    if (name) updateTracker(db, t.id, { name }); // an empty name is never saved
                   }}
                   style={[styles.nameInput, { color: c.text }]}
                   accessibilityLabel="שם"
